@@ -1,0 +1,3 @@
+# Apache serves htdocs as a whole. Keep the Laravel source and .env out of reach;
+# the API runs through `php artisan serve` or a virtual host pointed at /public.
+Require all denied

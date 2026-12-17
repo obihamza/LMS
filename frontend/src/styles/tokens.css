@@ -1,0 +1,84 @@
+:root {
+  /* Backgrounds and buttons are white and grey. Colour belongs to the mark, links, data, photos and the faculties. No green, no cream. */
+  --night: #1c1e22;
+  --night-2: #25272c;
+  --night-3: #34373d;
+  --night-text: #cdcfd3;
+  --night-muted: #a4a7ad;
+  --night-line: #43464d;
+  --accent: #c8421a;
+  --accent-deep: #a53312;
+  --accent-soft: #e6e8eb;
+  --accent-wash: #f0f1f3;
+  --mark: #c8421a;
+  --brass: #a8640f;
+  --brass-light: #ff8a5c;
+
+  --ground: #ffffff;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #eceef0;
+  --ink: #17181b;
+  --ink-2: #565a61;
+  --ink-3: #62666e;
+  --line: #e2e4e7;
+  --line-strong: #b9bdc3;
+
+  /* Colour is always doubled by words or shape. */
+  --ok: #2a5a94;
+  --ok-bg: #f0f1f3;
+  --ok-line: #c2d2e5;
+  --warn: #86500a;
+  --warn-bg: #f5f6f7;
+  --warn-line: #d9b674;
+  --bad: #b3261e;
+  --bad-bg: #f5f6f7;
+  --bad-line: #dfa39d;
+  --info: #565a61;
+  --info-bg: #eff0f2;
+
+  /* Behind course photos, and wherever a photo has not arrived yet. */
+  --course-0: #2e3035;
+  --course-1: #26292f;
+  --course-2: #333539;
+  --course-3: #3a3c41;
+  --course-4: #2a2c30;
+  --course-5: #303439;
+  --course-6: #35373b;
+  --course-7: #2f2f31;
+
+  --chart-1: #2f5f96;
+  --chart-2: #a3660f;
+  --chart-3: #7f69b3;
+  --chart-4: #8f1f3a;
+  --chart-band: #cfd9e5;
+  --chart-grid: #e8e9ec;
+
+  --page: #f5f6f7;
+  --btn: #e6e8eb;
+  --btn-strong: #3b3f46;
+
+  /* Every faculty has its own colour, shown on its courses wherever they appear. */
+  --faculty-fit: #2f6db3;
+  --faculty-fen: #c8421a;
+  --faculty-fba: #c98a1b;
+  --faculty-fas: #7b5bb0;
+
+  --radius: 8px;
+  --radius-lg: 16px;
+  --lift: 0 1px 2px rgb(23 24 27 / 4%), 0 18px 40px -24px rgb(23 24 27 / 24%);
+  --gap: 18px;
+  --sidebar: 248px;
+  --head: 64px;
+  --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+
+  --quick: 0.2s;
+  --open: 0.65s;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 720px) {
+  :root {
+    --head: 60px;
+  }
+}
