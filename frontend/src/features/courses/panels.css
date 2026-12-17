@@ -1,0 +1,259 @@
+/* Course panels: --open is worked out before anything moves, so text inside keeps its line breaks. */
+.cpanels {
+  --grow: 4.2;
+  --open-width: calc(100cqw * var(--grow) / (var(--count) - 1 + var(--grow)));
+  display: flex;
+  gap: 10px;
+  height: 430px;
+}
+.cpanels-box {
+  container-type: inline-size;
+}
+.cpanel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--tone);
+  color: #fff;
+  transition: flex-grow var(--open) var(--ease);
+}
+.cpanel.open {
+  flex-grow: var(--grow);
+}
+.cpanel-art {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--open-width);
+  height: 100%;
+  color: rgb(255 255 255 / 30%);
+  transition: opacity var(--open);
+}
+.cpanel-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(17 18 20 / 92%), rgb(17 18 20 / 62%) 55%, rgb(17 18 20 / 34%));
+}
+.cpanel-art .photo {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.cpanel-art .photo {
+  transition: transform 1.2s var(--ease);
+}
+.cpanel.open .photo {
+  transform: scale(1.05);
+}
+.cpanel-tab {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 20px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  border-top: 5px solid var(--faculty, transparent);
+  text-align: start;
+}
+.cpanel-tab:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -7px;
+}
+.cpanel-code {
+  direction: ltr;
+  font: 500 15px/1.4 var(--display);
+}
+.cpanel-name {
+  margin-top: auto;
+  font: 500 19px/1.5 var(--display);
+  overflow-wrap: anywhere;
+}
+.cpanel-badge {
+  font-size: 13px;
+  font-weight: 500;
+}
+.cpanel-name,
+.cpanel-badge {
+  max-width: 100%;
+  transition: opacity 0.2s 0.25s;
+}
+.cpanel.open .cpanel-name,
+.cpanel.open .cpanel-badge {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.cpanel-clip {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  pointer-events: none;
+}
+.cpanel-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: var(--open-width);
+  height: 100%;
+  padding: 48px 28px 24px;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.cpanel.open .cpanel-body {
+  opacity: 1;
+  transition: opacity 0.35s 0.22s;
+}
+.cpanel.open .cpanel-body .row {
+  pointer-events: auto;
+}
+.cpanel-body h3 {
+  font: 400 30px/1.4 var(--display);
+}
+.cpanel-by {
+  margin-top: 6px;
+  font-weight: 500;
+}
+.cpanel-text {
+  display: -webkit-box;
+  flex: none;
+  max-width: 54ch;
+  margin-top: 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cpanel-meter {
+  margin-top: 18px;
+  font-size: 14px;
+}
+.cpanel-meter > div {
+  display: flex;
+  justify-content: space-between;
+}
+.cpanel-meter > span {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  background: rgb(255 255 255 / 28%);
+}
+.cpanel-meter > span > span {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+.cpanel-body dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 34%);
+}
+.cpanel-body dt {
+  font-size: 13px;
+}
+.cpanel-body dd {
+  font-weight: 600;
+}
+.cpanel-body dd small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.cpanel-body .row {
+  margin-top: 20px;
+}
+.cpanel-body .btn {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+.cpanel-body .btn:hover {
+  background: transparent;
+  color: #fff;
+}
+.cpanel-body a:not(.btn) {
+  color: #fff;
+}
+.cpanel-body :focus-visible {
+  outline-color: #fff;
+}
+
+@container (max-width: 1000px) {
+  .cpanel-tab {
+    padding-inline: 12px;
+  }
+  .cpanel-name {
+    font-size: 17px;
+  }
+}
+
+/* Narrow: rows that open downwards */
+@container (max-width: 760px) {
+  .cpanels {
+    --open-width: 100cqw;
+    flex-direction: column;
+    height: auto;
+  }
+  .cpanel {
+    flex: none;
+    display: grid;
+    grid-template-rows: 74px 0fr;
+    transition: grid-template-rows var(--open) var(--ease);
+  }
+  .cpanel.open {
+    grid-template-rows: 74px 1fr;
+  }
+  .cpanel-tab {
+    inset-block-end: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    height: 74px;
+    padding: 0 18px;
+  }
+  .cpanel-code {
+    min-width: 62px;
+  }
+  .cpanel-name,
+  .cpanel.open .cpanel-name {
+    margin: 0;
+    opacity: 1;
+    font-size: 18px;
+  }
+  .cpanel-badge {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .cpanel-clip {
+    grid-row: 2;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+  }
+  .cpanel-body {
+    height: auto;
+    padding: 0 18px 22px;
+  }
+  .cpanel-body h3 {
+    display: none;
+  }
+}
+
+/* Titles are too long for a closed panel, so they run upwards like a book spine. */
+@container (min-width: 760.1px) {
+  .cpanel-name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    max-height: 340px;
+    overflow-wrap: normal;
+  }
+}
