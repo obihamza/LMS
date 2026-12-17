@@ -14,6 +14,7 @@ class Registrar
     public function enroll(User $student, Section $section): Enrollment
     {
         return DB::transaction(function () use ($student, $section) {
+            abort_unless($student->isStudent() && $student->isActive(), 422, __('portal.inactive'));
             $this->check($student, $section);
 
             return Enrollment::updateOrCreate(['student_id' => $student->id, 'section_id' => $section->id], ['status' => 'enrolled']);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,12 +12,14 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use HasFactory, Notifiable;
 
     /** What a Computer Center member may be allowed to do. A new member starts with nothing. */
     public const PERMISSIONS = ['accounts', 'admins', 'courses', 'enrollment', 'reports', 'reviews', 'announcements', 'audit', 'payments'];
 
     protected $fillable = ['name', 'email', 'password', 'role', 'status', 'is_deleted', 'permissions', 'phone', 'photo_path'];
+
+    protected $attributes = ['role' => 'student', 'status' => 'active', 'is_deleted' => false];
 
     protected $hidden = ['password', 'remember_token', 'photo_path'];
 
@@ -32,7 +35,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'permissions' => 'array', 'is_deleted' => 'boolean'];
+        return ['password' => 'hashed', 'permissions' => 'array', 'is_deleted' => 'boolean', 'email_verified_at' => 'datetime'];
     }
 
     /** Accounts that may sign in. A deleted account keeps its records but never appears here. */

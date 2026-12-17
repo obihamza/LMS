@@ -17,6 +17,7 @@ import './styles/home.css'
 import './styles/dashboard.css'
 import './styles/motion.css'
 import './styles/theme.css'
+import './features/admin/admin.css'
 import App from './App.jsx'
 import { store } from './store/store.js'
 

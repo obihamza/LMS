@@ -19,16 +19,11 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('password');
-            $table->enum('role', ['student', 'instructor', 'admin']);
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['student', 'instructor', 'admin'])->default('student');
             $table->enum('status', ['active', 'pending', 'suspended', 'rejected'])->default('active');
             $table->string('phone', 30)->nullable();
-            $table->rememberToken();
-            $table->timestamps();
+            $table->json('permissions')->nullable();
             $table->index(['role', 'status']);
         });
 
@@ -59,7 +54,10 @@ return new class extends Migration
     {
         Schema::dropIfExists('instructor_profiles');
         Schema::dropIfExists('student_profiles');
-        Schema::dropIfExists('users');
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropIndex(['role', 'status']);
+            $table->dropColumn(['role', 'status', 'phone', 'permissions']);
+        });
         Schema::dropIfExists('departments');
     }
 };

@@ -13,6 +13,7 @@ class AdminDayOneTest extends TestCase
 
     public function test_an_admin_can_set_up_and_manage_enrolment(): void
     {
+        $this->withHeader('Origin', config('app.url'));
         $admin = User::factory()->create(['role' => 'admin', 'permissions' => User::PERMISSIONS]);
         $this->getJson('/api/admin/dashboard')->assertUnauthorized();
         $this->postJson('/api/login', ['email' => $admin->email, 'password' => 'password'])
@@ -62,6 +63,7 @@ class AdminDayOneTest extends TestCase
         $this->putJson("/api/admin/users/$student->id/restore")->assertOk();
 
         $this->postJson('/api/logout')->assertNoContent();
+        $this->app['auth']->forgetGuards();
         $this->getJson('/api/session')->assertOk()->assertJsonPath('user', null);
     }
 
