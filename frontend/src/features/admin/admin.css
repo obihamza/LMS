@@ -1,0 +1,22 @@
+/* Computer Center decisions */
+#decisions {
+  scroll-margin-top: 84px;
+}
+.decisions > li {
+  align-items: flex-start;
+}
+.decisions .quote {
+  margin-block: 6px;
+}
+.decisions .row {
+  flex-wrap: nowrap;
+}
+@media (max-width: 560px) {
+  .decisions > li {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+.file-line {
+  overflow-wrap: anywhere;
+}
