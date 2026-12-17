@@ -5,6 +5,7 @@ return [
     'forbidden' => 'You do not have access to this page.',
     'inactive' => 'Your account is not active. Please contact the Computer Center.',
     'bad_credentials' => 'The email or password is incorrect.',
+    'session_expired' => 'The session is unavailable. Reload the page and try again.',
     'pending' => 'Your request is being reviewed by the Computer Center.',
     'suspended' => 'This account is suspended. Please contact the Computer Center.',
     'rejected' => 'Your request was not approved. Please contact the Computer Center.',

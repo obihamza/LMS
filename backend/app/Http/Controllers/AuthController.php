@@ -38,6 +38,7 @@ class AuthController extends Controller
             return $this->message($user->status, [], 403);
         }
 
+        abort_unless($request->hasSession(), 419, __('portal.session_expired'));
         Auth::guard('web')->login($user, $data['remember'] ?? false);
         $request->session()->regenerate();
 
@@ -53,6 +54,7 @@ class AuthController extends Controller
             'role' => ['required', Rule::in(['student', 'instructor'])],
             'department_id' => ['required', 'exists:departments,id'],
         ]);
+        abort_unless($request->hasSession(), 419, __('portal.session_expired'));
         $isStudent = $data['role'] === 'student';
 
         $user = DB::transaction(function () use ($data, $isStudent) {
@@ -106,6 +108,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        abort_unless($request->hasSession(), 419, __('portal.session_expired'));
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -129,6 +132,7 @@ class AuthController extends Controller
 
     public function updatePassword(Request $request)
     {
+        abort_unless($request->hasSession(), 419, __('portal.session_expired'));
         $data = $request->validate([
             'current_password' => 'required|string', 'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
