@@ -1,0 +1,209 @@
+/* Sign in */
+.auth {
+  min-height: calc(100dvh - 130px);
+}
+/* Photos on the inside of a turning cylinder. The eye stands at its centre, so distance and radius are the same length. */
+.photo-band {
+  --r: max(43vw, 330px);
+  position: relative;
+  overflow: hidden;
+}
+.band-view {
+  height: calc(var(--r) * 0.44);
+  perspective: var(--r);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+}
+.band-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--r)) rotateY(0deg);
+  animation: band 110s linear infinite;
+}
+.paused .band-ring {
+  animation-play-state: paused;
+}
+@keyframes band {
+  to {
+    transform: translateZ(var(--r)) rotateY(360deg);
+  }
+}
+.band-ring i {
+  --w: calc(var(--r) * 0.0466 + 1px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  height: calc(var(--r) * 0.275);
+  margin: calc(var(--r) * -0.1375) 0 0 calc(var(--w) / -2);
+  background-size: 1000% 100%;
+  transform: rotateY(var(--turn)) translateZ(calc(var(--r) * -1));
+  backface-visibility: hidden;
+}
+.band-ring .first {
+  border-radius: 14px 0 0 14px;
+}
+.band-ring .last {
+  border-radius: 0 14px 14px 0;
+}
+.band-pause {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 24px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+.auth-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 20px;
+}
+.auth-pair .wide {
+  grid-column: 1 / -1;
+}
+.auth-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.auth-form {
+  display: grid;
+  gap: 20px;
+  align-content: center;
+  width: min(720px, 100% - 40px);
+  margin: 20px auto 44px;
+}
+.role-pick {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sunken);
+}
+.role-pick label {
+  padding: 9px 6px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background var(--quick);
+}
+.role-pick label:has(input:checked) {
+  background: var(--raised);
+  box-shadow: 0 1px 4px rgb(23 24 27 / 16%);
+  font-weight: 500;
+}
+.role-pick label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.portal-picker, .portal-entry {
+  min-height: calc(100svh - 130px);
+  padding-block: clamp(32px, 6vh, 84px);
+  display: grid;
+  align-content: center;
+}
+.portal-picker h1, .portal-form h1 {
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.2;
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+.portal-picker nav {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.portal-picker a, .portal-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #233232;
+}
+.portal-picker a {
+  display: flex;
+  align-items: end;
+  min-height: clamp(280px, 29vw, 460px);
+  color: white;
+  text-decoration: none;
+}
+.portal-picker img, .portal-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform .75s cubic-bezier(.22,1,.36,1);
+}
+.portal-picker a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 25%, rgb(6 14 20 / .92));
+}
+.portal-picker a span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  padding: clamp(16px, 1.6vw, 26px);
+  font-size: clamp(18px, 1.5vw, 26px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.portal-picker svg {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 1px solid #ffffff88;
+  border-radius: 50%;
+  transition: background .3s;
+}
+.portal-picker a:is(:hover, :focus-visible) svg { background: var(--accent); }
+.portal-entry {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(30px, 6vw, 104px);
+}
+.portal-photo { height: clamp(530px, 72vh, 790px); }
+.portal-form {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 470px);
+  justify-self: center;
+}
+.portal-form h1 { font-size: clamp(28px, 2.8vw, 42px); }
+.portal-back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; color: var(--accent); }
+.portal-form .btn { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .portal-picker a:is(:hover, :focus-visible) img { transform: scale(1.065); }
+  .portal-entry, .portal-picker nav { animation: portal-enter .45s ease-out both; }
+  @keyframes portal-enter { from { opacity: 0; transform: translateY(12px); } }
+}
+@media (max-width: 980px) {
+  .portal-picker nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .portal-picker a { min-height: clamp(170px, 29vw, 270px); }
+}
+@media (max-width: 760px) {
+  .portal-entry { grid-template-columns: 1fr; gap: 22px; }
+  .portal-photo { height: clamp(110px, 22vh, 185px); }
+  .portal-form { width: 100%; }
+}
+@media (max-width: 520px) {
+  .portal-picker a span { flex-direction: column-reverse; align-items: start; padding: 12px; font-size: 16px; }
+  .portal-picker svg { width: 30px; height: 30px; padding: 5px; }
+}
