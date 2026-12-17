@@ -1,0 +1,44 @@
+/* Course player */
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: start;
+}
+.player .video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+  border-radius: 12px;
+}
+.reading {
+  font-size: 17px;
+  line-height: 1.95;
+}
+.lesson-nav a {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 12px 12px 0;
+  padding-inline: 12px 0;
+  border-inline-start: 3px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.lesson-nav a:hover {
+  background: var(--sunken);
+}
+.lesson-nav a[aria-current] {
+  background: var(--accent-wash);
+  font-weight: 600;
+  border-inline-start-color: var(--mark);
+}
+.lesson-nav svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.lesson-nav .done svg {
+  color: var(--ok);
+}

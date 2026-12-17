@@ -1,37 +1,36 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { request } from '../../services/api.js'
+import { loadSession, login, register, updateProfile, uploadPhoto, removePhoto, requestLogout } from './services/authService.js'
+
+export { loadSession, login, register, updateProfile, uploadPhoto, removePhoto }
 
 const slice = createSlice({
   name: 'auth',
-  initialState: { user: null, checking: true, error: null },
+  initialState: { user: null, status: 'checking', expired: false },
   reducers: {
-    sessionLoaded: (state, { payload }) => Object.assign(state, { user: payload, checking: false, error: null }),
-    sessionUnavailable: (state, { payload }) => Object.assign(state, { checking: false, error: payload }),
-    sessionExpired: (state) => Object.assign(state, { user: null, checking: false, error: null }),
-    signedOut: (state) => Object.assign(state, { user: null, checking: false, error: null }),
+    signedOut: (state) => Object.assign(state, { user: null, status: 'guest', expired: false, loggedOut: true }),
+    sessionExpired: (state) => Object.assign(state, { user: null, status: 'guest', expired: true }),
+    unreadChanged: (state, { payload }) => {
+      if (state.user) Object.assign(state.user, payload)
+    },
+  },
+  extraReducers: (builder) => {
+    const accept = (state, { payload }) => {
+      state.user = payload.user
+      state.status = payload.user ? 'signedIn' : 'guest'
+      state.expired = false
+      state.loggedOut = false
+    }
+    for (const action of [loadSession, login, register, updateProfile, uploadPhoto, removePhoto]) builder.addCase(action.fulfilled, accept)
+    // A dropped connection during a background refresh must not sign the person out.
+    builder.addCase(loadSession.rejected, (state) => {
+      if (!state.user) state.status = 'guest'
+    })
   },
 })
 
-const { sessionLoaded, sessionUnavailable } = slice.actions
-export const { sessionExpired, signedOut } = slice.actions
-
-export const loadSession = () => async (dispatch) => {
-  try {
-    const result = await request({ url: '/session' })
-    dispatch(sessionLoaded(result.user))
-  } catch (error) {
-    dispatch(sessionUnavailable(error.message))
-  }
-}
-
-export const logIn = (body) => async (dispatch) => {
-  const result = await request({ url: '/login', method: 'post', body })
-  dispatch(sessionLoaded(result.user))
-}
-
-export const logOut = () => async (dispatch) => {
-  await request({ url: '/logout', method: 'post' })
+export const { signedOut, sessionExpired, unreadChanged } = slice.actions
+export const logout = () => async (dispatch) => {
+  await dispatch(requestLogout())
   dispatch(signedOut())
 }
-
 export default slice.reducer

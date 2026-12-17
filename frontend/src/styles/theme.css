@@ -1,0 +1,94 @@
+:root[data-theme="dark"] {
+  --ground: #101318;
+  --surface: #161a20;
+  --raised: #1b2028;
+  --sunken: #272e38;
+  --page: #11151b;
+  --ink: #f4f5f7;
+  --ink-2: #c1c8d2;
+  --ink-3: #a6b0bf;
+  --line: #323b47;
+  --line-strong: #546275;
+  --accent: #ff895f;
+  --accent-deep: #ffad8e;
+  --accent-soft: #383334;
+  --accent-wash: #232a34;
+  --brass: #efbd79;
+  --btn: #303946;
+  --btn-strong: #b43d19;
+  --ok: #91c6ff;
+  --ok-bg: #192f46;
+  --ok-line: #395e82;
+  --warn: #ffcb7a;
+  --warn-bg: #382c1d;
+  --warn-line: #785831;
+  --bad: #ff9c95;
+  --bad-bg: #402428;
+  --bad-line: #804047;
+  --info: #c5d4e8;
+  --info-bg: #252f3e;
+  --chart-1: #85baff;
+  --chart-2: #ffc374;
+  --chart-3: #b8a2ff;
+  --chart-4: #ff91ab;
+  --chart-band: #364c66;
+  --chart-grid: #343e4c;
+  --lift: 0 12px 36px #0005;
+}
+[data-theme="dark"] :is(.public-head.solid, .topbar) {
+  background: rgb(16 19 24 / 90%);
+}
+[data-theme="dark"] .campus-scroll .hero {
+  background: radial-gradient(ellipse at 50% 57%, #1d3237, transparent 70%);
+}
+[data-theme="dark"] .campus-scroll .hero-copy h1,
+[data-theme="dark"] .teaching h2 { color: var(--ink); }
+[data-theme="dark"] .floor-pick span { background: #222c32f5; color: var(--ink); border-color: #45595f; }
+[data-theme="dark"] .floor-pick:is(:hover, :focus-visible) span { background: #324a50; }
+[data-theme="dark"] .cover-code { background: #171d24f2; }
+[data-theme="dark"] :is(.video-poster .play, .closing .btn-primary, .cpanel-body .btn:not(:hover)) { color: #17181b; }
+[data-theme="dark"] :is(.btn-dark, .btn:hover, .sidebar nav a.active, .timer, .toast) { color: #11151b; }
+[data-theme="dark"] .btn-dark:hover { background: #fff; border-color: #fff; }
+[data-theme="dark"] .toast .icon-btn { color: #25272c; }
+[data-theme="dark"] .cpanel-body .btn:hover { color: white; }
+[data-theme="dark"] .dash-metrics { --ring-teal: #52d1ba; }
+[data-theme="dark"] .portal-picker a:is(:hover, :focus-visible) svg { background: var(--mark); }
+[data-theme="dark"] .theme-toggle { color: #ffc374; }
+.theme-toggle { border-radius: 50%; flex: none; }
+.theme-toggle svg { transition: transform .4s var(--ease); }
+.theme-toggle:hover svg { transform: rotate(24deg); }
+@media (max-width: 900px) {
+  .public-head .row { gap: 2px; }
+  .public-head .container { gap: 10px; }
+  .public-head .brand { font-size: 16px; }
+  .public-head nav { gap: 12px; }
+  .public-head .btn-small { padding-inline: 7px; }
+}
+@media (max-width: 540px) {
+  .public-head .brand > span { display: none; }
+  .public-head .container { width: calc(100% - 24px); }
+  .topbar { gap: 4px; padding-inline: 6px; }
+  .topbar .icon-btn, .public-head .icon-btn { width: 34px; }
+  .topbar-user span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 380px) {
+  .topbar-user { display: none; }
+}
+
+/* Freeze color transitions while the browser captures the two theme states. */
+:root[data-wiping] * { transition-duration: 0s !important; }
+:root[data-wiping]::view-transition-old(root),
+:root[data-wiping]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-wiping]::view-transition-new(root) {
+  animation: theme-wipe 680ms cubic-bezier(.52, 0, .18, 1) both;
+}
+@keyframes theme-wipe {
+  from { clip-path: circle(0 at var(--wipe-center)); }
+  to { clip-path: circle(var(--wipe-radius) at var(--wipe-center)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle svg { transition: none; }
+}

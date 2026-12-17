@@ -1,0 +1,95 @@
+/* Page-load movement in plain CSS, so it starts with the first paint. */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+}
+.line-in {
+  display: block;
+  animation: line-up 1.05s var(--ease) backwards;
+}
+.rise,
+.content > *,
+.page-head + * {
+  animation: rise 0.75s var(--ease) backwards;
+}
+.content > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.content .stack > .panel,
+.content .stats,
+.list > li,
+.table tbody tr {
+  animation: rise 0.6s var(--ease) backwards;
+}
+.list > li:nth-child(2),
+.table tbody tr:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.list > li:nth-child(3),
+.table tbody tr:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.list > li:nth-child(4),
+.table tbody tr:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.list > li:nth-child(n + 5),
+.table tbody tr:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+.meter-fill,
+.bars-track span,
+.cpanel.open .cpanel-meter > span > span {
+  transform-origin: left;
+  animation: grow 1.1s var(--ease) 0.15s backwards;
+}
+[dir='rtl'] :is(.meter-fill, .bars-track span, .cpanel-meter > span > span) {
+  transform-origin: right;
+}
+dialog.modal[open] {
+  animation: settle 0.4s var(--ease);
+}
+dialog.modal[open]::backdrop {
+  animation: appear 0.3s;
+}
+.toast {
+  animation: rise 0.45s var(--ease);
+}
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.97);
+}
+@keyframes line-up {
+  from {
+    transform: translateY(108%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translateY(-7px) rotate(0.7deg);
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "descriptions": {
+    "الدورة المحاسبية كاملة: تسجيل العمليات وترحيلها وإعداد القوائم المالية الأساسية.": "Follow the accounting cycle from recording transactions and posting ledger entries to preparing financial statements.",
+    "تصنيف التكاليف وحسابها واستخدامها في التسعير والتخطيط وقرارات الإنتاج.": "Classify and calculate costs, then use them to set prices, plan budgets and make production decisions.",
+    "دراسة القوى والعزوم واتزان الأجسام الصلبة وتطبيقها على الجسور والهياكل.": "Explore forces, moments and rigid-body equilibrium through examples drawn from bridges and other structures.",
+    "يبني المساق أساس التفكير البرمجي باستخدام لغة بايثون: من المتغيرات والشروط إلى الدوال وتنظيم البيانات، مع تمارين قصيرة كل أسبوع.": "Build programming skills in Python with weekly exercises on variables, conditions, functions and data organization.",
+    "يدرس طرق تنظيم البيانات في الذاكرة وأثرها في سرعة البرامج، ويقارن بين القوائم والمكدسات والأشجار وجداول التجزئة.": "Compare lists, stacks, trees and hash tables to see how storing data in memory affects program speed.",
+    "من تحليل المتطلبات إلى تصميم الجداول والاستعلام عنها: نماذج الكيانات، التطبيع، لغة SQL، والمعاملات.": "Turn requirements into database tables and queries using entity models, normalization, SQL and transactions.",
+    "يشرح كيف تنتقل البيانات بين الأجهزة عبر طبقات الشبكة، ويتناول العناوين والتوجيه والنقل الموثوق وأساسيات الحماية.": "Trace data across network layers and explore addressing, routing, reliable transport and network security.",
+    "تحليل دوائر التيار المستمر والمتناوب باستخدام قوانين أوم وكيرشوف، مع تجارب مخبرية.": "Analyze AC and DC circuits using Ohm’s and Kirchhoff’s laws, then test your calculations in the lab.",
+    "من البوابات المنطقية إلى الآلات محدودة الحالات، مع تصميم ومحاكاة دوائر رقمية.": "Design and simulate digital circuits, from basic logic gates to finite-state machines.",
+    "مهارات القراءة والكتابة الأكاديمية: بناء الفقرة والتلخيص والاقتباس وعرض الأفكار بوضوح.": "Develop academic reading and writing skills by structuring paragraphs, summarizing sources and citing evidence.",
+    "كتابة التقارير والأدلة والمراسلات المهنية بلغة دقيقة تناسب القارئ.": "Write clear reports, manuals and professional correspondence tailored to your readers.",
+    "النهايات والاشتقاق والتكامل وتطبيقاتها في قياس التغير وحساب المساحات.": "Use limits, derivatives and integrals to measure rates of change and calculate areas.",
+    "وصف البيانات والتفكير في عدم اليقين واستخلاص نتائج مبررة من العينات.": "Describe data, reason about uncertainty and draw sound conclusions from samples.",
+    "مدخل إلى وظائف المدير: التخطيط والتنظيم والقيادة والرقابة، مع دراسة حالات من مؤسسات مختلفة.": "Explore planning, organizing, leading and monitoring through case studies from different organizations.",
+    "كيف تفهم المؤسسات عملاءها وتصمم عروضاً ذات قيمة وتوصلها بالسعر والقناة المناسبين.": "Study how organizations understand customers, develop products, set prices and choose distribution channels.",
+    "يتتبع رحلة المنتج البرمجي من جمع المتطلبات إلى التسليم والصيانة، مع عمل ضمن فرق ومراجعات دورية.": "Work in a team to take software from requirements to delivery and maintenance, with regular reviews.",
+    "بناء تطبيق ويب كامل: واجهة متجاوبة، وخادم يقدم واجهة برمجية، وقاعدة بيانات، مع الاهتمام بإمكانية الوصول والأمان.": "Build an accessible, secure web application with a responsive interface, a server API and a database.",
+    "تخطيط المشاريع التقنية وتقدير الجهد وإدارة المخاطر وقيادة الفريق حتى التسليم.": "Plan a technology project, estimate effort, manage risks and lead a team through delivery."
+  },
+  "people": [
+    [
+      "د. مروان زيدان",
+      "Dr. Marwan Zidan",
+      0
+    ],
+    [
+      "د. سامر الخطيب",
+      "Dr. Samer Al-Khatib",
+      1
+    ],
+    [
+      "د. طارق النجار",
+      "Dr. Tareq Al-Najjar",
+      2
+    ],
+    [
+      "د. ريم الصالح",
+      "Dr. Reem Al-Saleh",
+      3
+    ]
+  ]
+}

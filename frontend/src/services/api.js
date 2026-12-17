@@ -26,7 +26,7 @@ const fallback = {
 export async function request({ url, method = 'get', body, params }, retried = false) {
   const query = new URLSearchParams(Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== ''))
   const write = method !== 'get'
-  if (write && !cookie('XSRF-TOKEN')) await fetch('/api/csrf-cookie', { credentials: 'same-origin' }).catch(() => {})
+  if (write && !cookie('XSRF-TOKEN')) await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {})
 
   const isForm = body instanceof FormData
   let response
@@ -48,7 +48,7 @@ export async function request({ url, method = 'get', body, params }, retried = f
 
   // The CSRF cookie expires with the session. Renew it once and repeat the request.
   if (response.status === 419 && !retried) {
-    await fetch('/api/csrf-cookie', { credentials: 'same-origin' }).catch(() => {})
+    await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {})
     return request({ url, method, body, params }, true)
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null)
