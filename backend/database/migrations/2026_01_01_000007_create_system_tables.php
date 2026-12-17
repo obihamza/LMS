@@ -8,13 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('notifications', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('type');
-            $table->morphs('notifiable');
-            $table->text('data');
-            $table->timestamp('read_at')->nullable();
+        Schema::create('ai_interactions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('section_id')->nullable()->constrained()->nullOnDelete();
+            $table->enum('type', ['chat', 'quiz', 'insight', 'grading']);
+            $table->text('input');
+            $table->json('output')->nullable();
+            $table->enum('status', ['completed', 'demo', 'failed'])->default('completed');
             $table->timestamps();
+            $table->index(['user_id', 'type', 'created_at']);
         });
 
         Schema::create('audit_logs', function (Blueprint $table) {
@@ -32,6 +35,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('audit_logs');
-        Schema::dropIfExists('notifications');
+        Schema::dropIfExists('ai_interactions');
     }
 };

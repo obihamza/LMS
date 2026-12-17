@@ -1,0 +1,89 @@
+/* Next class */
+.next-class {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 16px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+}
+.next-class time {
+  padding-inline-end: 32px;
+  border-inline-end: 1px solid var(--line);
+  color: var(--accent);
+  font: 400 34px/1.5 var(--display);
+  white-space: nowrap;
+}
+.next-class p {
+  color: var(--ink-2);
+}
+
+/* Day timeline */
+.timeline {
+  padding: 0;
+}
+.timeline > li {
+  display: grid;
+  grid-template-columns: 92px 14px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 14px 0 0;
+  position: relative;
+}
+.timeline > li:last-child {
+  padding-bottom: 14px;
+}
+.timeline time {
+  text-align: end;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.timeline time small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.timeline .tick {
+  position: relative;
+  align-self: stretch;
+}
+.timeline .tick::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  z-index: 1;
+}
+.timeline .work .tick::before {
+  background: var(--accent);
+}
+.timeline .overdue .tick::before {
+  background: var(--mark);
+  border-color: var(--mark);
+  transform: rotate(45deg);
+}
+.timeline .tick::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: -22px;
+  inset-inline-start: 6px;
+  width: 2px;
+  background: var(--line);
+}
+.timeline > li:last-child .tick::after {
+  display: none;
+}
+.day-title {
+  padding: 18px 0 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+}

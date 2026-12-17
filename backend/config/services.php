@@ -2,6 +2,22 @@
 
 return [
 
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+        // Live requests one person may make in a day.
+        'daily_limit' => (int) env('ANTHROPIC_DAILY_LIMIT', 60),
+    ],
+
+    // Fees for premium courses: off, demo or stripe. See App\Services\PaymentDesk.
+    'payments' => [
+        'mode' => env('PAYMENTS', 'off'),
+        'key' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'currency' => env('PAYMENTS_CURRENCY', 'usd'),
+        'return_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
