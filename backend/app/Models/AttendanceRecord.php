@@ -9,6 +9,7 @@ class AttendanceRecord extends Model
 {
     protected $fillable = ['class_session_id', 'student_id', 'status', 'excuse_text', 'excuse_file', 'excuse_status'];
 
+    // Expose excuse files only through the instructor-authorized download route.
     protected $hidden = ['excuse_file'];
 
     public function classSession(): BelongsTo
