@@ -85,6 +85,7 @@ class SectionRecordController extends Controller
         $this->authorize('manage', $section);
         $clock->closeExpired(fn ($q) => $q->whereIn('assessment_id', $section->assessments()->select('id')));
         $assessments = $section->assessments()->published()->get();
+        // Official marks are calculated only after every assessment contributes its full weight.
         abort_unless(abs($assessments->sum('weight') - 100) < 0.01, 422, __('portal.weights', ['total' => $assessments->sum('weight')]));
         // Returned work that was later handed in again no longer waits for a grade.
         $open = Submission::whereIn('assessment_id', $assessments->pluck('id'))->whereIn('status', ['submitted', 'returned', 'graded'])->whereNull('published_at')
