@@ -111,6 +111,17 @@ class GradeIntegrityTest extends TestCase
         }
     }
 
+    public function test_instructors_cannot_grade_a_student_draft(): void
+    {
+        $work = $this->assessment($this->section);
+        $draft = Submission::create(['assessment_id' => $work->id, 'student_id' => $this->student->id, 'status' => 'draft', 'body' => 'Not handed in']);
+        $this->actingAs($this->teacher)->putJson("/api/instructor/submissions/$draft->id/grade", [
+            'score' => 100, 'publish' => true,
+        ])->assertStatus(422);
+        $this->assertNull($draft->fresh()->score);
+        $this->assertNull($draft->fresh()->published_at);
+    }
+
     public function test_rubric_criteria_must_add_up_to_the_assessment_maximum(): void
     {
         $work = $this->assessment($this->section, ['max_score' => 100, 'rubric' => [['name' => 'Quality', 'max' => 100]]]);

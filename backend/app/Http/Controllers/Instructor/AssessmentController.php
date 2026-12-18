@@ -117,7 +117,8 @@ class AssessmentController extends Controller
     public function grade(Request $request, Submission $submission)
     {
         $this->authorize('grade', $submission);
-        abort_if($submission->status === 'in_progress' || ($submission->status === 'returned' && $this->superseded($submission)), 422, __('portal.superseded'));
+        abort_unless(in_array($submission->status, ['submitted', 'returned', 'graded'], true), 422, __('portal.forbidden'));
+        abort_if($submission->status === 'returned' && $this->superseded($submission), 422, __('portal.superseded'));
         $assessment = $submission->assessment;
         abort_if($this->finalized($assessment, [$submission->student_id]), 422, __('portal.final_locked'));
         $before = $submission->published_at ? $submission->score : null;
