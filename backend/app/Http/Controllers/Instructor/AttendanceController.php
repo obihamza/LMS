@@ -33,9 +33,10 @@ class AttendanceController extends Controller
         $this->authorize('manage', $section);
         $data = $request->validate(['starts_at' => 'required|date', 'ends_at' => 'required|date|after:starts_at', 'room' => 'nullable|string|max:60', 'topic' => 'nullable|string|max:190']);
         $start = $request->date('starts_at')->utc();
-        // Normalize before checking so duplicate sessions compare in the same timezone.
-        abort_if($section->classSessions()->where('starts_at', $start)->exists(), 422, __('validation.unique', ['attribute' => __('validation.attributes.starts_at')]));
-        $section->classSessions()->create(['starts_at' => $start, 'ends_at' => $request->date('ends_at')->utc()] + $data);
+        $end = $request->date('ends_at')->utc();
+        $overlaps = $section->classSessions()->where('starts_at', '<', $end)->where('ends_at', '>', $start)->exists();
+        abort_if($overlaps, 422, __('validation.unique', ['attribute' => __('validation.attributes.starts_at')]));
+        $section->classSessions()->create(['starts_at' => $start, 'ends_at' => $end] + $data);
 
         return $this->message('saved', [], 201);
     }
@@ -57,15 +58,13 @@ class AttendanceController extends Controller
         $this->authorize('manage', $classSession->section);
         $data = $request->validate(['topic' => 'nullable|string|max:190', 'records' => 'required|array', 'records.*' => 'required|in:present,late,absent,excused']);
         $allowed = $classSession->section->students()->pluck('users.id');
-        // Ignore IDs that are not enrolled in this section, even if a client submits them.
-        DB::transaction(function () use ($classSession, $data, $allowed) {
+        abort_if(collect(array_keys($data['records']))->diff($allowed)->isNotEmpty(), 404);
+        DB::transaction(function () use ($classSession, $data) {
             if (array_key_exists('topic', $data)) {
                 $classSession->update(['topic' => $data['topic']]);
             }
             foreach ($data['records'] as $studentId => $status) {
-                if ($allowed->contains($studentId)) {
-                    $classSession->records()->updateOrCreate(['student_id' => $studentId], ['status' => $status]);
-                }
+                $classSession->records()->updateOrCreate(['student_id' => $studentId], ['status' => $status]);
             }
         });
 

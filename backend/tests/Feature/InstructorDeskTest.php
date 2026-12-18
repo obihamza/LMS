@@ -105,4 +105,34 @@ class InstructorDeskTest extends TestCase
         $this->postJson($url, $notice + ['student_ids' => []])->assertUnprocessable();
         $this->assertSame(1, $a->notifications()->count());
     }
+
+    public function test_class_sessions_cannot_overlap_but_may_start_when_another_ends(): void
+    {
+        $section = $this->section();
+        $start = now()->addDays(2)->startOfHour();
+        $section->classSessions()->create(['starts_at' => $start, 'ends_at' => $start->copy()->addHour()]);
+        $url = "/api/instructor/sections/$section->id/sessions";
+        $this->actingAs($section->instructor)->postJson($url, [
+            'starts_at' => $start->copy()->addMinutes(30)->toIso8601String(),
+            'ends_at' => $start->copy()->addHours(2)->toIso8601String(),
+        ])->assertUnprocessable();
+        $this->postJson($url, [
+            'starts_at' => $start->copy()->addHour()->toIso8601String(),
+            'ends_at' => $start->copy()->addHours(2)->toIso8601String(),
+        ])->assertCreated();
+        $this->assertSame(2, $section->classSessions()->count());
+    }
+
+    public function test_attendance_update_rejects_students_outside_the_section_without_partial_writes(): void
+    {
+        $section = $this->section();
+        $student = $this->person('student');
+        $this->enroll($student, $section);
+        $outsider = $this->person('student');
+        $session = $section->classSessions()->create(['starts_at' => now(), 'ends_at' => now()->addHour()]);
+        $this->actingAs($section->instructor)->putJson("/api/instructor/sessions/$session->id", [
+            'records' => [$student->id => 'present', $outsider->id => 'absent'],
+        ])->assertNotFound();
+        $this->assertSame(0, $session->records()->count());
+    }
 }
