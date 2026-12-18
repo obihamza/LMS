@@ -57,6 +57,7 @@ class AttendanceController extends Controller
         $this->authorize('manage', $classSession->section);
         $data = $request->validate(['topic' => 'nullable|string|max:190', 'records' => 'required|array', 'records.*' => 'required|in:present,late,absent,excused']);
         $allowed = $classSession->section->students()->pluck('users.id');
+        // Ignore IDs that are not enrolled in this section, even if a client submits them.
         DB::transaction(function () use ($classSession, $data, $allowed) {
             if (array_key_exists('topic', $data)) {
                 $classSession->update(['topic' => $data['topic']]);
