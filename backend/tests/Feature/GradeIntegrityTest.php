@@ -154,6 +154,19 @@ class GradeIntegrityTest extends TestCase
         $this->assertSame(80.0, $row->fresh()->score);
     }
 
+    public function test_answer_scores_cannot_exceed_question_points(): void
+    {
+        $quiz = $this->quiz();
+        $question = $quiz->questions()->first();
+        $row = Submission::create(['assessment_id' => $quiz->id, 'student_id' => $this->student->id, 'status' => 'submitted']);
+        $answer = $row->answers()->create(['question_id' => $question->id, 'answer' => 'a']);
+        $this->actingAs($this->teacher)->putJson("/api/instructor/submissions/$row->id/grade", [
+            'score' => 10, 'publish' => true, 'answer_scores' => [$answer->id => $question->points + 1],
+        ])->assertUnprocessable();
+        $this->assertNull($answer->fresh()->score);
+        $this->assertNull($row->fresh()->score);
+    }
+
     public function test_questions_cannot_be_attached_to_written_assessments(): void
     {
         $work = $this->assessment($this->section);

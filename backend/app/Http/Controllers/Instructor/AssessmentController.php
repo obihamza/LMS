@@ -137,11 +137,15 @@ class AssessmentController extends Controller
             abort_if($criterion === null, 422, __('validation.max.array', ['attribute' => 'rubric scores', 'max' => count($assessment->rubric ?? [])]));
             abort_if($score > $criterion['max'], 422, __('validation.max.numeric', ['attribute' => 'rubric score', 'max' => $criterion['max']]));
         }
-        DB::transaction(function () use ($submission, $data, $request) {
+        $answers = $submission->answers()->with('question')->get()->keyBy('id');
+        $answerScores = $data['answer_scores'] ?? [];
+        abort_if(collect(array_keys($answerScores))->diff($answers->keys())->isNotEmpty(), 422, __('validation.in', ['attribute' => 'answer score']));
+        foreach ($answerScores as $id => $score) {
+            abort_if($score > $answers[$id]->question->points, 422, __('validation.max.numeric', ['attribute' => 'answer score', 'max' => $answers[$id]->question->points]));
+        }
+        DB::transaction(function () use ($submission, $data, $request, $answers) {
             foreach ($data['answer_scores'] ?? [] as $id => $score) {
-                if ($answer = $submission->answers()->with('question')->find($id)) {
-                    $answer->update(['score' => min($score, $answer->question->points)]);
-                }
+                $answers[$id]->update(['score' => $score]);
             }
             $submission->update([
                 ...collect($data)->only(['score', 'rubric_scores', 'feedback'])->all(), 'status' => 'graded', 'resubmit_by' => null, 'graded_by' => $request->user()->id, 'graded_at' => now(),
