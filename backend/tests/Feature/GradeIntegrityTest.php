@@ -250,6 +250,18 @@ class GradeIntegrityTest extends TestCase
         $this->assertSame(['female' => 5, 'male' => 5], app(SectionAnalytics::class)->build($this->section)['gender']);
     }
 
+    public function test_bulk_grade_publication_does_not_notify_twice(): void
+    {
+        $work = $this->assessment($this->section);
+        $row = Submission::create(['assessment_id' => $work->id, 'student_id' => $this->student->id, 'status' => 'graded', 'score' => 70]);
+        $url = "/api/instructor/assessments/$work->id/publish-grades";
+        $this->actingAs($this->teacher)->postJson($url)->assertSuccessful();
+        $this->assertNotNull($row->fresh()->published_at);
+        $this->assertSame(1, $this->student->notifications()->count());
+        $this->postJson($url)->assertSuccessful();
+        $this->assertSame(1, $this->student->notifications()->count());
+    }
+
     public function test_a_failed_course_can_be_taken_again_and_a_passed_one_cannot(): void
     {
         foreach ([[40, false], [90, true]] as [$score, $passed]) {

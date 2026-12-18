@@ -238,8 +238,14 @@ class AssessmentController extends Controller
     public function publishGrades(Assessment $assessment)
     {
         $this->authorize('manage', $assessment);
-        $rows = $assessment->submissions()->with('student')->where('status', 'graded')->whereNull('published_at')->get();
-        $assessment->submissions()->whereIn('id', $rows->pluck('id'))->update(['published_at' => now()]);
+        $rows = DB::transaction(function () use ($assessment) {
+            $rows = $assessment->submissions()->with('student')->where('status', 'graded')->whereNull('published_at')->lockForUpdate()->get();
+            if ($rows->isNotEmpty()) {
+                $assessment->submissions()->whereIn('id', $rows->pluck('id'))->whereNull('published_at')->update(['published_at' => now()]);
+            }
+
+            return $rows;
+        });
         Notification::send($rows->pluck('student'), new PortalNotice(__('portal.notice.graded'), $assessment->title, "/app/assessments/$assessment->id"));
 
         return $this->message('grades_published');
