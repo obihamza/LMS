@@ -143,6 +143,12 @@ class AssessmentController extends Controller
         foreach ($answerScores as $id => $score) {
             abort_if($score > $answers[$id]->question->points, 422, __('validation.max.numeric', ['attribute' => 'answer score', 'max' => $answers[$id]->question->points]));
         }
+        if ($assessment->isOnline()) {
+            abort_if(count($answerScores) !== $answers->count(), 422, __('validation.size.array', ['attribute' => 'answer scores', 'size' => $answers->count()]));
+            $totalPoints = $answers->sum(fn ($answer) => $answer->question->points);
+            $calculated = round(array_sum($answerScores) / max($totalPoints, 1) * $assessment->max_score, 2);
+            abort_if(abs($calculated - (float) $data['score']) >= 0.01, 422, __('validation.same', ['attribute' => 'answer total', 'other' => 'grade']));
+        }
         DB::transaction(function () use ($submission, $data, $request, $answers) {
             foreach ($data['answer_scores'] ?? [] as $id => $score) {
                 $answers[$id]->update(['score' => $score]);
