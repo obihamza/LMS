@@ -28,7 +28,7 @@ class DepartmentController extends Controller
             ->orderBy('number')->get();
         $staff = User::active()->where('role', 'instructor')
             ->whereHas('instructorProfile', fn ($q) => $q->where('department_id', $department->id))
-            ->get(['id', 'name'])->merge($sections->pluck('instructor')->filter());
+            ->get(['id', 'name'])->merge($sections->pluck('instructor')->filter())->unique('id');
 
         return [
             'department' => $department->only('id', 'name', 'name_en'),

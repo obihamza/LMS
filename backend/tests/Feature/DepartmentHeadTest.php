@@ -44,9 +44,10 @@ class DepartmentHeadTest extends TestCase
         $proposal = $this->course(['status' => 'pending', 'created_by' => $teacher->id]);
         $section = $this->section($teacher);
         $this->enroll($this->person('student'), $section);
-        $this->actingAs($head)->getJson('/api/instructor/department')->assertOk()
+        $department = $this->actingAs($head)->getJson('/api/instructor/department')->assertOk()
             ->assertJsonCount(3, 'courses')->assertJsonCount(2, 'instructors')->assertJsonCount(1, 'sections')
             ->assertJsonPath('sections.0.enrollments_count', 1)->assertJsonMissing(['code' => $outside->code]);
+        $this->assertEqualsCanonicalizing([$head->id, $teacher->id], collect($department->json('instructors'))->pluck('id')->all());
         $this->getJson("/api/instructor/sections/$section->id/gradebook")->assertForbidden();
         $decide = fn ($course, $data = ['status' => 'published']) => $this->putJson("/api/instructor/department/courses/$course->id/decision", $data);
         $decide($outside)->assertForbidden();
