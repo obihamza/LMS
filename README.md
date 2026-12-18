@@ -136,7 +136,7 @@ flowchart LR
     Proxy -->|"/api and /sanctum"| API["Laravel 12 · Sanctum"]
     API --> DB[("MySQL / MariaDB")]
     API --> Storage["Local file storage"]
-    API -.-> AI["Optional Anthropic assistant"]
+    API -.-> AI["Optional Gemini assistant"]
     API -.-> Pay["Optional Stripe test payments"]
 ```
 
@@ -157,7 +157,7 @@ See the [frontend guide](docs/frontend.md) for folder conventions, API configura
 
 ### Optional integrations
 
-The learning assistant runs in demo mode when `ANTHROPIC_API_KEY` is empty. Set a server-side key and configure `ANTHROPIC_MODEL` to enable model-backed responses.
+The learning assistant runs in demo mode when `GEMINI_API_KEY` is empty. Set a server-side Google AI Studio key and configure `GEMINI_MODEL` to enable model-backed responses.
 
 Payments default to `PAYMENTS=off`. Use `demo` for a local simulation or `stripe` with test credentials for checkout testing. Keep provider keys in `backend/.env`. Values prefixed with `VITE_` are visible to browsers.
 

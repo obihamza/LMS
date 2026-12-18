@@ -2,11 +2,11 @@
 
 return [
 
-    'anthropic' => [
-        'key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
         // Live requests one person may make in a day.
-        'daily_limit' => (int) env('ANTHROPIC_DAILY_LIMIT', 60),
+        'daily_limit' => (int) env('GEMINI_DAILY_LIMIT', 60),
     ],
 
     // Fees for premium courses: off, demo or stripe. See App\Services\PaymentDesk.
