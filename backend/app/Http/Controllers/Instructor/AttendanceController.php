@@ -33,6 +33,7 @@ class AttendanceController extends Controller
         $this->authorize('manage', $section);
         $data = $request->validate(['starts_at' => 'required|date', 'ends_at' => 'required|date|after:starts_at', 'room' => 'nullable|string|max:60', 'topic' => 'nullable|string|max:190']);
         $start = $request->date('starts_at')->utc();
+        // Normalize before checking so duplicate sessions compare in the same timezone.
         abort_if($section->classSessions()->where('starts_at', $start)->exists(), 422, __('validation.unique', ['attribute' => __('validation.attributes.starts_at')]));
         $section->classSessions()->create(['starts_at' => $start, 'ends_at' => $request->date('ends_at')->utc()] + $data);
 
