@@ -74,10 +74,15 @@ class AttendanceController extends Controller
     public function excuse(Request $request, AttendanceRecord $record)
     {
         $this->authorize('manage', $record->classSession->section);
-        abort_unless($record->excuse_status === 'pending', 422, __('portal.forbidden'));
         $decision = $request->validate(['decision' => 'required|in:accepted,rejected'])['decision'];
-        $record->update(['excuse_status' => $decision] + ($decision === 'accepted' ? ['status' => 'excused'] : []));
-        $record->student->notify(new PortalNotice(__("portal.notice.excuse_$decision"), $record->classSession->section->course->name, '/app/attendance'));
+        $resolved = DB::transaction(function () use ($record, $decision) {
+            $locked = AttendanceRecord::query()->lockForUpdate()->findOrFail($record->id);
+            abort_unless($locked->excuse_status === 'pending', 422, __('portal.forbidden'));
+            $locked->update(['excuse_status' => $decision] + ($decision === 'accepted' ? ['status' => 'excused'] : []));
+
+            return $locked->load('student', 'classSession.section.course');
+        });
+        $resolved->student->notify(new PortalNotice(__("portal.notice.excuse_$decision"), $resolved->classSession->section->course->name, '/app/attendance'));
 
         return $this->message('saved');
     }

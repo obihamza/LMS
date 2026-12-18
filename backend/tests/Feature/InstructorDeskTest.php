@@ -89,6 +89,19 @@ class InstructorDeskTest extends TestCase
         $this->actingAs($student)->getJson("$url/$student->id")->assertForbidden();
     }
 
+    public function test_an_excuse_can_only_be_resolved_and_notified_once(): void
+    {
+        $section = $this->section();
+        $student = $this->person('student');
+        $this->enroll($student, $section);
+        $record = $this->absence($section, $student, ['excuse_text' => 'Medical appointment', 'excuse_status' => 'pending']);
+        $url = "/api/instructor/attendance/$record->id/excuse";
+        $this->actingAs($section->instructor)->putJson($url, ['decision' => 'accepted'])->assertOk();
+        $this->putJson($url, ['decision' => 'rejected'])->assertUnprocessable();
+        $this->assertSame('excused', $record->fresh()->status);
+        $this->assertSame(1, $student->notifications()->count());
+    }
+
     public function test_a_notice_reaches_only_the_chosen_students(): void
     {
         $section = $this->section();
