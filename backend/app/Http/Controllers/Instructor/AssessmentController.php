@@ -95,6 +95,7 @@ class AssessmentController extends Controller
     public function submission(Submission $submission)
     {
         $this->authorize('grade', $submission);
+        abort_if(in_array($submission->status, ['draft', 'in_progress'], true), 404);
         $submission->load('student:id,name', 'assessment.section.course:id,code,name,name_en', 'answers.question');
         $queue = Submission::where('status', 'submitted')->whereHas('assessment.section', fn ($q) => $q->where('instructor_id', $submission->assessment->section->instructor_id))
             ->oldest('submitted_at')->oldest('id')->get(['id', 'assessment_id', 'submitted_at']);

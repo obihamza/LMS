@@ -102,6 +102,15 @@ class GradeIntegrityTest extends TestCase
         $this->putJson("/api/instructor/assessments/$work->id", $this->fields($work, ['title' => 'عنوان أوضح']))->assertSuccessful();
     }
 
+    public function test_instructors_cannot_read_draft_or_in_progress_submission_content(): void
+    {
+        $work = $this->assessment($this->section);
+        foreach (['draft', 'in_progress'] as $attempt => $status) {
+            $row = Submission::create(['assessment_id' => $work->id, 'student_id' => $this->student->id, 'attempt' => $attempt + 1, 'status' => $status, 'body' => 'Private unsent answer']);
+            $this->actingAs($this->teacher)->getJson("/api/instructor/submissions/$row->id")->assertNotFound();
+        }
+    }
+
     public function test_rubric_criteria_must_add_up_to_the_assessment_maximum(): void
     {
         $work = $this->assessment($this->section, ['max_score' => 100, 'rubric' => [['name' => 'Quality', 'max' => 100]]]);
