@@ -55,6 +55,7 @@ class AssessmentController extends Controller
     public function questions(Request $request, Assessment $assessment)
     {
         $this->authorize('manage', $assessment);
+        abort_unless(in_array($assessment->type, ['quiz', 'exam'], true), 422, __('portal.forbidden'));
         abort_if($assessment->submissions()->exists(), 422, __('portal.locked'));
         $data = $request->validate([
             'questions' => 'present|array|max:60', 'questions.*.type' => 'required|in:choice,true_false,short', 'questions.*.body' => 'required|string|max:3000',
@@ -62,6 +63,7 @@ class AssessmentController extends Controller
             'questions.*.explanation' => 'nullable|string|max:2000', 'questions.*.points' => 'required|numeric|between:0.5,100', 'questions.*.source' => 'nullable|in:instructor,generated',
         ]);
         foreach ($data['questions'] as $q) {
+            abort_if($q['type'] === 'true_false' && count($q['options'] ?? []) !== 2, 422, __('validation.size.array', ['attribute' => 'options', 'size' => 2]));
             abort_if($q['type'] !== 'short' && (count($q['options'] ?? []) < 2 || ! in_array($q['correct_answer'], $q['options'], true)), 422, __('validation.in', ['attribute' => $q['body']]));
         }
         DB::transaction(function () use ($assessment, $data) {
@@ -122,6 +124,17 @@ class AssessmentController extends Controller
             'score' => ['required', 'numeric', 'min:0', "max:$assessment->max_score"], 'rubric_scores' => 'nullable|array', 'rubric_scores.*' => 'numeric|min:0',
             'feedback' => 'nullable|string|max:5000', 'publish' => 'required|boolean', 'answer_scores' => 'nullable|array', 'answer_scores.*' => 'numeric|min:0',
         ]);
+        $criteria = $assessment->rubric ?? [];
+        if ($criteria) {
+            $rubricScores = $data['rubric_scores'] ?? [];
+            abort_if(count($rubricScores) !== count($criteria), 422, __('validation.size.array', ['attribute' => 'rubric scores', 'size' => count($criteria)]));
+            abort_if(abs(array_sum($rubricScores) - (float) $data['score']) >= 0.01, 422, __('validation.same', ['attribute' => 'rubric total', 'other' => 'grade']));
+        }
+        foreach ($data['rubric_scores'] ?? [] as $index => $score) {
+            $criterion = $assessment->rubric[$index] ?? null;
+            abort_if($criterion === null, 422, __('validation.max.array', ['attribute' => 'rubric scores', 'max' => count($assessment->rubric ?? [])]));
+            abort_if($score > $criterion['max'], 422, __('validation.max.numeric', ['attribute' => 'rubric score', 'max' => $criterion['max']]));
+        }
         DB::transaction(function () use ($submission, $data, $request) {
             foreach ($data['answer_scores'] ?? [] as $id => $score) {
                 if ($answer = $submission->answers()->with('question')->find($id)) {
@@ -229,6 +242,10 @@ class AssessmentController extends Controller
             'max_attempts' => 'required|integer|between:1,10', 'rubric' => 'nullable|array|max:10', 'rubric.*.name' => 'required|string|max:120', 'rubric.*.max' => 'required|numeric|between:1,1000',
             'file_types' => 'nullable|array', 'file_types.*' => ['distinct', Rule::in(array_keys(Assessment::FILE_TYPES))],
         ]);
+        if ($data['rubric'] ?? null) {
+            $rubricTotal = collect($data['rubric'])->sum(fn ($criterion) => (float) $criterion['max']);
+            abort_if(abs($rubricTotal - (float) $data['max_score']) >= 0.01, 422, __('validation.same', ['attribute' => 'rubric total', 'other' => 'maximum score']));
+        }
         abort_if(isset($data['opens_at']) && $request->date('opens_at')->gte($request->date('due_at')), 422, __('validation.after', ['attribute' => __('validation.attributes.due_at'), 'date' => __('validation.attributes.opens_at')]));
 
         return ['opens_at' => $request->date('opens_at')?->utc(), 'due_at' => $request->date('due_at')->utc(), 'late_penalty' => $data['late_penalty'] ?? 0] + $data;

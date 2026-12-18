@@ -117,22 +117,26 @@ class SectionAnalytics
 
     private function hardestQuestions(Section $section): Collection
     {
-        return $section->assessments()->whereIn('type', ['quiz', 'exam'])->with('questions')->get()->flatMap(function ($a) {
-            $rates = Submission::where('assessment_id', $a->id)->where('status', 'graded')->join('submission_answers', 'submission_answers.submission_id', '=', 'submissions.id')
-                ->selectRaw('question_id, avg(submission_answers.score) as score, count(*) as answers')->groupBy('question_id')->get()->keyBy('question_id');
+        $assessments = $section->assessments()->published()->whereIn('type', ['quiz', 'exam'])->with('questions')->get();
+        $rates = Submission::whereIn('assessment_id', $assessments->modelKeys())->where('status', 'graded')
+            ->join('submission_answers', 'submission_answers.submission_id', '=', 'submissions.id')
+            ->selectRaw('question_id, avg(submission_answers.score) as score, count(distinct submissions.student_id) as answers')->groupBy('question_id')->get()->keyBy('question_id');
 
-            return $a->questions->filter(fn ($q) => ($rates[$q->id]->answers ?? 0) >= self::MIN_GROUP && $q->points > 0)->map(fn ($q) => [
+        return $assessments->flatMap(fn ($a) => $a->questions
+            ->filter(fn ($q) => ($rates[$q->id]->answers ?? 0) >= self::MIN_GROUP && $q->points > 0)
+            ->map(fn ($q) => [
                 'id' => $q->id, 'body' => $q->body, 'assessment' => $a->title, 'correct' => round($rates[$q->id]->score / $q->points * 100),
-            ]);
-        })->sortBy('correct')->take(4)->values();
+            ]))
+            ->sortBy('correct')->take(4)->values();
     }
 
     /** Totals only, and only when no group could identify a student. */
     private function genderTotals(Section $section): ?array
     {
-        $counts = $section->students()->join('student_profiles', 'student_profiles.user_id', '=', 'users.id')->selectRaw('gender, count(*) as total')->groupBy('gender', 'section_id', 'enrollments.student_id', 'enrollments.id', 'enrollments.status', 'enrollments.final_score')->get()->countBy('gender');
-        $female = $counts['female'] ?? 0;
-        $male = $counts['male'] ?? 0;
+        $counts = $section->students()->join('student_profiles', 'student_profiles.user_id', '=', 'users.id')
+            ->selectRaw('student_profiles.gender, count(*) as total')->groupBy('student_profiles.gender')->pluck('total', 'gender');
+        $female = (int) ($counts['female'] ?? 0);
+        $male = (int) ($counts['male'] ?? 0);
 
         return min($female, $male) >= self::MIN_GROUP ? compact('female', 'male') : null;
     }

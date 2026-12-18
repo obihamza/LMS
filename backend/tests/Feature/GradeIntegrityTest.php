@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Section;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\SectionAnalytics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -99,6 +100,105 @@ class GradeIntegrityTest extends TestCase
         $work->refresh();
         $this->putJson("/api/instructor/assessments/$work->id", $this->fields($work, ['max_score' => 20]))->assertStatus(422);
         $this->putJson("/api/instructor/assessments/$work->id", $this->fields($work, ['title' => 'عنوان أوضح']))->assertSuccessful();
+    }
+
+    public function test_rubric_criteria_must_add_up_to_the_assessment_maximum(): void
+    {
+        $work = $this->assessment($this->section, ['max_score' => 100, 'rubric' => [['name' => 'Quality', 'max' => 100]]]);
+        $data = $this->fields($work) + ['rubric' => [['name' => 'Quality', 'max' => 90]]];
+        $this->actingAs($this->teacher)->putJson("/api/instructor/assessments/$work->id", $data)->assertUnprocessable();
+        $data['rubric'][0]['max'] = 100;
+        $this->putJson("/api/instructor/assessments/$work->id", $data)->assertSuccessful();
+    }
+
+    public function test_rubric_scores_cannot_exceed_their_criterion_maximum(): void
+    {
+        $work = $this->assessment($this->section, ['max_score' => 100, 'rubric' => [['name' => 'Research', 'max' => 30], ['name' => 'Clarity', 'max' => 70]]]);
+        $row = Submission::create(['assessment_id' => $work->id, 'student_id' => $this->student->id, 'status' => 'submitted']);
+        $this->actingAs($this->teacher)->putJson("/api/instructor/submissions/$row->id/grade", [
+            'score' => 100, 'publish' => true, 'rubric_scores' => [31, 69],
+        ])->assertUnprocessable();
+        $this->assertNull($row->fresh()->score);
+    }
+
+    public function test_rubric_scores_must_match_the_total_grade(): void
+    {
+        $work = $this->assessment($this->section, ['max_score' => 100, 'rubric' => [['name' => 'Research', 'max' => 30], ['name' => 'Clarity', 'max' => 70]]]);
+        $row = Submission::create(['assessment_id' => $work->id, 'student_id' => $this->student->id, 'status' => 'submitted']);
+        $this->actingAs($this->teacher)->putJson("/api/instructor/submissions/$row->id/grade", [
+            'score' => 80, 'publish' => true, 'rubric_scores' => [30, 40],
+        ])->assertUnprocessable();
+        $this->putJson("/api/instructor/submissions/$row->id/grade", [
+            'score' => 80, 'publish' => true, 'rubric_scores' => [30, 50],
+        ])->assertSuccessful();
+        $this->assertSame(80.0, $row->fresh()->score);
+    }
+
+    public function test_questions_cannot_be_attached_to_written_assessments(): void
+    {
+        $work = $this->assessment($this->section);
+        $this->actingAs($this->teacher)->putJson("/api/instructor/assessments/$work->id/questions", ['questions' => []])->assertStatus(422);
+        $this->assertSame(0, $work->questions()->count());
+    }
+
+    public function test_true_false_questions_have_exactly_two_answers(): void
+    {
+        $quiz = $this->quiz();
+        $question = ['type' => 'true_false', 'body' => 'A statement', 'correct_answer' => 'True', 'points' => 1, 'options' => ['True', 'False', 'Maybe']];
+        $this->actingAs($this->teacher)->putJson("/api/instructor/assessments/$quiz->id/questions", ['questions' => [$question]])->assertUnprocessable();
+        $question['options'] = ['True', 'False'];
+        $this->putJson("/api/instructor/assessments/$quiz->id/questions", ['questions' => [$question]])->assertSuccessful();
+        $this->assertSame(1, $quiz->questions()->count());
+    }
+
+    public function test_draft_assessments_are_not_used_for_hard_question_analytics(): void
+    {
+        $draft = $this->assessment($this->section, ['type' => 'quiz', 'status' => 'draft']);
+        $question = $draft->questions()->create(['type' => 'choice', 'body' => 'Draft question', 'options' => ['a', 'b'], 'correct_answer' => 'a', 'points' => 1]);
+        for ($attempt = 1; $attempt <= SectionAnalytics::MIN_GROUP; $attempt++) {
+            $student = $attempt === 1 ? $this->student : $this->person('student');
+            if ($student->id !== $this->student->id) {
+                $this->enroll($student, $this->section);
+            }
+            $row = Submission::create(['assessment_id' => $draft->id, 'student_id' => $student->id, 'status' => 'graded', 'score' => 0]);
+            $row->answers()->create(['question_id' => $question->id, 'answer' => 'b', 'score' => 0]);
+        }
+
+        $this->assertCount(0, app(SectionAnalytics::class)->build($this->section)['questions']);
+    }
+
+    public function test_hard_question_analytics_counts_students_instead_of_repeated_attempts(): void
+    {
+        $quiz = $this->quiz();
+        $question = $quiz->questions()->first();
+        for ($attempt = 1; $attempt <= SectionAnalytics::MIN_GROUP; $attempt++) {
+            $row = Submission::create(['assessment_id' => $quiz->id, 'student_id' => $this->student->id, 'attempt' => $attempt, 'status' => 'graded', 'score' => 0, 'published_at' => now()]);
+            $row->answers()->create(['question_id' => $question->id, 'answer' => 'b', 'score' => 0]);
+        }
+        $this->assertCount(0, app(SectionAnalytics::class)->build($this->section)['questions']);
+
+        for ($index = 0; $index < SectionAnalytics::MIN_GROUP - 1; $index++) {
+            $student = $this->person('student');
+            $this->enroll($student, $this->section);
+            $row = Submission::create(['assessment_id' => $quiz->id, 'student_id' => $student->id, 'status' => 'graded', 'score' => 0, 'published_at' => now()]);
+            $row->answers()->create(['question_id' => $question->id, 'answer' => 'b', 'score' => 0]);
+        }
+        $this->assertCount(1, app(SectionAnalytics::class)->build($this->section)['questions']);
+    }
+
+    public function test_gender_analytics_hides_groups_smaller_than_the_privacy_threshold(): void
+    {
+        for ($index = 0; $index < 9; $index++) {
+            $student = $this->person('student');
+            $student->studentProfile->update(['gender' => $index < 4 ? 'female' : 'male']);
+            $this->enroll($student, $this->section);
+        }
+        $this->assertNull(app(SectionAnalytics::class)->build($this->section)['gender']);
+
+        $student = $this->person('student');
+        $student->studentProfile->update(['gender' => 'female']);
+        $this->enroll($student, $this->section);
+        $this->assertSame(['female' => 5, 'male' => 5], app(SectionAnalytics::class)->build($this->section)['gender']);
     }
 
     public function test_a_failed_course_can_be_taken_again_and_a_passed_one_cannot(): void
