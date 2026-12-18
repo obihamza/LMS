@@ -235,6 +235,25 @@ class GradeIntegrityTest extends TestCase
         $this->assertCount(1, app(SectionAnalytics::class)->build($this->section)['questions']);
     }
 
+    public function test_hard_question_average_weights_each_student_once(): void
+    {
+        $quiz = $this->assessment($this->section, ['type' => 'quiz', 'max_score' => 100]);
+        $question = $quiz->questions()->create(['type' => 'choice', 'body' => 'Weighted question', 'options' => ['a', 'b'], 'correct_answer' => 'a', 'points' => 1]);
+        for ($attempt = 1; $attempt <= SectionAnalytics::MIN_GROUP; $attempt++) {
+            $row = Submission::create(['assessment_id' => $quiz->id, 'student_id' => $this->student->id, 'attempt' => $attempt, 'status' => 'graded', 'score' => 0, 'published_at' => now()]);
+            $row->answers()->create(['question_id' => $question->id, 'answer' => 'b', 'score' => 0]);
+        }
+        for ($index = 0; $index < SectionAnalytics::MIN_GROUP - 1; $index++) {
+            $student = $this->person('student');
+            $this->enroll($student, $this->section);
+            $row = Submission::create(['assessment_id' => $quiz->id, 'student_id' => $student->id, 'status' => 'graded', 'score' => 100, 'published_at' => now()]);
+            $row->answers()->create(['question_id' => $question->id, 'answer' => 'a', 'score' => 1]);
+        }
+
+        $questions = app(SectionAnalytics::class)->build($this->section)['questions'];
+        $this->assertEquals(80, $questions->first()['correct']);
+    }
+
     public function test_gender_analytics_hides_groups_smaller_than_the_privacy_threshold(): void
     {
         for ($index = 0; $index < 9; $index++) {

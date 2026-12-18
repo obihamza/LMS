@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\Submission;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /** Class-level figures for the instructor who teaches the section. */
 class SectionAnalytics
@@ -118,9 +119,11 @@ class SectionAnalytics
     private function hardestQuestions(Section $section): Collection
     {
         $assessments = $section->assessments()->published()->whereIn('type', ['quiz', 'exam'])->with('questions')->get();
-        $rates = Submission::whereIn('assessment_id', $assessments->modelKeys())->where('status', 'graded')
+        $perStudent = Submission::whereIn('assessment_id', $assessments->modelKeys())->where('status', 'graded')
             ->join('submission_answers', 'submission_answers.submission_id', '=', 'submissions.id')
-            ->selectRaw('question_id, avg(submission_answers.score) as score, count(distinct submissions.student_id) as answers')->groupBy('question_id')->get()->keyBy('question_id');
+            ->selectRaw('question_id, submissions.student_id, avg(submission_answers.score) as score')->groupBy('question_id', 'submissions.student_id');
+        $rates = DB::query()->fromSub($perStudent, 'student_question_scores')
+            ->selectRaw('question_id, avg(score) as score, count(*) as answers')->groupBy('question_id')->get()->keyBy('question_id');
 
         return $assessments->flatMap(fn ($a) => $a->questions
             ->filter(fn ($q) => ($rates[$q->id]->answers ?? 0) >= self::MIN_GROUP && $q->points > 0)
