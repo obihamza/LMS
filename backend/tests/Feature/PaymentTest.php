@@ -104,6 +104,39 @@ class PaymentTest extends TestCase
         $this->assertSame(40.0, Payment::first()->amount);
     }
 
+    public function test_an_expired_checkout_does_not_enroll_the_student(): void
+    {
+        $this->mode('stripe');
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response($this->checkout()),
+            'api.stripe.com/v1/checkout/sessions/cs_1' => Http::response($this->checkout(['status' => 'expired'])),
+        ]);
+        $section = $this->premium();
+        $this->actingAs($this->person('student'))->postJson("/api/sections/$section->id/pay")->assertOk();
+        $id = Payment::first()->id;
+        $this->getJson("/api/payments/$id")->assertOk()->assertJsonPath('payment.status', 'expired')->assertJsonPath('enrolled', false);
+        $this->getJson("/api/sections/$section->id")->assertForbidden();
+    }
+
+    public function test_student_and_payment_staff_see_the_same_state_after_checkout_and_refund(): void
+    {
+        $this->mode('stripe');
+        $student = $this->person('student');
+        $staff = $this->person('admin', 'active', ['payments']);
+        $section = $this->premium();
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response($this->checkout()),
+            'api.stripe.com/v1/checkout/sessions/cs_1' => Http::response($this->checkout(['status' => 'complete', 'payment_status' => 'paid'])),
+            'api.stripe.com/v1/refunds' => Http::response(['id' => 're_test']),
+        ]);
+        $id = $this->actingAs($student)->postJson("/api/sections/$section->id/pay")->assertOk()->json('payment.id');
+        $this->getJson("/api/payments/$id")->assertOk()->assertJsonPath('enrolled', true)->assertJsonPath('payment.status', 'paid');
+        $this->actingAs($staff)->getJson('/api/admin/payments')->assertOk()->assertJsonPath('payments.data.0.status', 'paid');
+        $this->postJson("/api/admin/payments/$id/refund")->assertOk();
+        $this->getJson('/api/admin/payments')->assertOk()->assertJsonPath('payments.data.0.status', 'refunded');
+        $this->actingAs($student)->getJson("/api/payments/$id")->assertOk()->assertJsonPath('enrolled', false)->assertJsonPath('payment.status', 'refunded');
+    }
+
     public function test_a_signed_webhook_settles_once_and_a_forged_one_does_nothing(): void
     {
         $this->mode('stripe');
