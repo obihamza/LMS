@@ -1005,13 +1005,8 @@ dialog.modal > .panel-body {
 /* Student reviews, for the Computer Center */
 .review-layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
-}
-.review-layout > .panel:first-child {
-  position: sticky;
-  top: calc(var(--head) + 16px);
 }
 .review-scores {
   display: grid;
@@ -1093,12 +1088,19 @@ dialog.modal > .panel-body {
   width: 100%;
   color: var(--ink);
 }
-@media (max-width: 1080px) {
-  .review-layout {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 1081px) {
+  .review-layout > .panel:first-child .panel-body {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 8px 5%;
+    align-content: center;
   }
-  .review-layout > .panel:first-child {
-    position: static;
+  .review-layout .review-scores {
+    align-self: end;
+  }
+  .review-layout .star-bars {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
   }
 }
 @media (max-width: 620px) {
