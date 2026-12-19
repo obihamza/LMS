@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\AcademicRecord;
 use App\Services\AttemptClock;
 use App\Services\LearningAssistant;
+use App\Services\Registrar;
 use App\Services\SectionPanels;
 use App\Services\StudentStatistics;
 use Illuminate\Http\Request;
@@ -23,6 +24,16 @@ use Illuminate\Support\Collection;
 class RecordController extends Controller
 {
     public function __construct(private AcademicRecord $record, private StudentStatistics $statistics) {}
+
+    public function coursePlan(Request $request, Registrar $registrar)
+    {
+        $student = $request->user();
+
+        return [
+            'department' => $student->studentProfile?->department?->only('id', 'name', 'name_en'),
+            'courses' => $registrar->coursePlan($student),
+        ];
+    }
 
     public function dashboard(Request $request, SectionPanels $panels, AttemptClock $clock)
     {

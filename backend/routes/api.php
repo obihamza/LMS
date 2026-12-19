@@ -57,6 +57,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::middleware('role:student')->group(function () {
         Route::get('student/dashboard', [Student\RecordController::class, 'dashboard']);
+        Route::get('student/course-plan', [Student\RecordController::class, 'coursePlan']);
         Route::get('student/tasks', [Student\RecordController::class, 'tasks']);
         Route::get('student/statistics', [Student\RecordController::class, 'statistics']);
         Route::get('student/attendance', [Student\RecordController::class, 'attendance']);
