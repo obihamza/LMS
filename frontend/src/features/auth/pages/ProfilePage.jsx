@@ -61,15 +61,15 @@ function PasswordForm() {
 }
 
 export function ProfilePage() {
-  const { t, name, num } = useI18n()
+  const { t, name, num, rank } = useI18n()
   const user = useSelector((s) => s.auth.user)
   const p = user.profile
   const gender = { female: t('أنثى', 'Female'), male: t('ذكر', 'Male') }
   const facts = [
-    [t('الاسم', 'Name'), user.name], [t('البريد', 'Email'), user.email], [t('نوع الحساب', 'Account'), roleName(t)[user.role]],
+    [t('الاسم', 'Name'), name(user)], [t('البريد', 'Email'), user.email], [t('نوع الحساب', 'Account'), roleName(t)[user.role]],
     p?.department && [t('القسم', 'Department'), name(p.department)], p?.department?.faculty && [t('الكلية', 'Faculty'), name(p.department.faculty)],
     p?.student_number && [t('الرقم الجامعي', 'Student number'), p.student_number], p?.level && [t('السنة الدراسية', 'Year'), num(p.level)],
-    p?.gender && [t('الجنس', 'Gender'), gender[p.gender]], p?.rank && [t('الرتبة الأكاديمية', 'Academic rank'), p.rank],
+    p?.gender && [t('الجنس', 'Gender'), gender[p.gender]], p?.rank && [t('الرتبة الأكاديمية', 'Academic rank'), rank(p)],
     user.role === 'admin' && [t('الصلاحيات', 'Permissions'), user.permissions.length ? <ul className="plain">{user.permissions.map((key) => <li key={key}>{permissionNames(t)[key][0]}</li>)}</ul> : t('لا صلاحيات بعد', 'None yet')],
   ].filter(Boolean)
   return (

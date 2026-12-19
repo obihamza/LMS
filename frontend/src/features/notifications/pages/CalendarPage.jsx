@@ -12,7 +12,7 @@ const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), da
 
 export function CalendarPage() {
   const i18n = useI18n()
-  const { t, lang, month: monthName, day, time, num, weekday } = i18n
+  const { courseLabel, t, lang, month: monthName, day, time, num, weekday } = i18n
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [kind, setKind] = useState('all')
   const days = useMemo(() => {
@@ -26,7 +26,7 @@ export function CalendarPage() {
   const move = (step) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + step, 1))
   const [Previous, Next] = lang === 'ar' ? [CaretRight, CaretLeft] : [CaretLeft, CaretRight]
   const [today] = useState(() => dayKey(new Date()))
-  const label = (item) => `${kinds[item.kind]}: ${item.course ? i18n.name(item.course) : ''} ${item.title ?? ''}`.trim()
+  const label = (item) => `${kinds[item.kind]}: ${item.course ? i18n.name(item.course) : ''} ${courseLabel(item.title) ?? ''}`.trim()
 
   return (
     <>
@@ -54,7 +54,7 @@ export function CalendarPage() {
                   {days.map((d) => (
                     <div key={d.getTime()} className={`day ${d.getMonth() === month.getMonth() ? '' : 'outside'} ${dayKey(d) === today ? 'today' : ''}`}>
                       <span className="num">{num(d.getDate())}</span>
-                      {(byDay[dayKey(d)] ?? []).map((i) => <Link key={i.id} to={i.link} className={i.kind} title={`${time(i.starts_at)} ${label(i)}`}>{i.course && i.kind === 'class' ? i18n.name(i.course) : i.title}</Link>)}
+                      {(byDay[dayKey(d)] ?? []).map((i) => <Link key={i.id} to={i.link} className={i.kind} title={`${time(i.starts_at)} ${label(i)}`}>{i.course && i.kind === 'class' ? i18n.name(i.course) : courseLabel(i.title)}</Link>)}
                     </div>
                   ))}
                 </div>
@@ -63,7 +63,7 @@ export function CalendarPage() {
                   {active.map((d) => (
                     <section key={d.getTime()}>
                       <h3 className="day-title">{day(d)}</h3>
-                      <ul className="timeline">{byDay[dayKey(d)].map((i) => <li key={i.id} className={i.kind}><time>{time(i.starts_at)}</time><span className="tick" /><div><Link to={i.link}>{i.course ? i18n.name(i.course) : i.title}</Link><div className="muted small">{kinds[i.kind]}{i.course && i.title && `: ${i.title}`}{i.room && ` · ${i.room}`}</div></div></li>)}</ul>
+                      <ul className="timeline">{byDay[dayKey(d)].map((i) => <li key={i.id} className={i.kind}><time>{time(i.starts_at)}</time><span className="tick" /><div><Link to={i.link}>{i.course ? i18n.name(i.course) : courseLabel(i.title)}</Link><div className="muted small">{kinds[i.kind]}{i.course && i.title && `: ${courseLabel(i.title)}`}{i.room && ` · ${courseLabel(i.room)}`}</div></div></li>)}</ul>
                     </section>
                   ))}
                 </div>
