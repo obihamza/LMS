@@ -1,6 +1,9 @@
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useI18n } from '../../utils/i18n.js'
-import { Table } from './ui.jsx'
+import { Table as TableIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Button, Modal, Table } from './ui.jsx'
 
 const tick = { fill: 'var(--ink-2)', fontSize: 12.5 }
 // Axis labels are SVG text, which ignores the page direction.
@@ -17,13 +20,34 @@ function Tip({ active, payload, label, format, names }) {
 }
 
 /** The same numbers as a table, for screen readers and anyone who prefers it. */
-function DataTable({ rows, x, series, format }) {
+export function ChartTable({ title, ...props }) {
   const { t } = useI18n()
+  const [open, setOpen] = useState(false)
   return (
-    <details className="data">
-      <summary>{t('عرض كجدول', 'View as table')}</summary>
-      <Table rowKey="x" columns={[{ key: x.key, label: x.label, render: (r) => r.tip ?? r[x.key] }, ...series.map((s) => ({ key: s.key, label: s.label, num: true, render: (r) => format(r[s.key]) }))]} rows={rows} />
-    </details>
+    <>
+      <Button small className="chart-table-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <TableIcon size={17} aria-hidden />{t('عرض كجدول', 'View as table')}
+      </Button>
+      {open && createPortal(
+        <Modal title={title} onClose={() => setOpen(false)} wide>
+          <div className="chart-table">
+            <Table sizes={[5, 10, 20, 50]} {...props} />
+          </div>
+        </Modal>,
+        document.body
+      )}
+    </>
+  )
+}
+
+function DataTable({ rows, x, series, format }) {
+  const { lang } = useI18n()
+  const title = series.map((s) => s.label).join(lang === 'ar' ? '، ' : ', ')
+  return (
+    <ChartTable title={title} rowKey={x.key} rows={rows} columns={[
+      { key: x.key, label: x.label, render: (r) => r.tip ?? r[x.key] },
+      ...series.map((s) => ({ key: s.key, label: s.label, num: true, render: (r) => format(r[s.key]) })),
+    ]} />
   )
 }
 

@@ -628,6 +628,20 @@ textarea.input {
   width: 10px;
   height: 10px;
 }
+.chart-table-trigger {
+  margin-top: 12px;
+}
+.chart-table .table-wrap:has(thead th:nth-child(2):last-child) {
+  container-name: chart-pair;
+}
+.chart-table .table :is(th, td) {
+  padding-block: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chart-table .table :is(th, td):last-child {
+  text-align: end;
+}
 details.data {
   margin-top: 12px;
   font-size: 13.5px;
