@@ -189,8 +189,8 @@ export function PageSize({ value, sizes = rowSizes, onChange }) {
   )
 }
 
-export function PagedList({ items, children }) {
-  const [size, setSize] = useState(rowSizes[0])
+export function PagedList({ items, children, sizes = rowSizes }) {
+  const [size, setSize] = useState(sizes[0])
   const [page, setPage] = useState(1)
   const top = useRef(null)
   const last = Math.ceil(items.length / size)
@@ -204,18 +204,18 @@ export function PagedList({ items, children }) {
       <div className="paged-items" ref={top}>
         {children(items.slice((current - 1) * size, current * size))}
       </div>
-      <Pager page={{ current_page: current, last_page: last, total: items.length, per_page: size }}
+      <Pager sizes={sizes} page={{ current_page: current, last_page: last, total: items.length, per_page: size }}
         onPage={move} onSize={(n) => { setSize(n); move(1) }} />
     </>
   )
 }
 
-export function Pager({ page, onPage, onSize }) {
+export function Pager({ page, onPage, onSize, sizes = rowSizes }) {
   const { t, num } = useI18n()
-  if (page.last_page <= 1 && (!onSize || page.total <= rowSizes[0])) return null
+  if (page.last_page <= 1 && (!onSize || page.total <= sizes[0])) return null
   return (
     <nav className="row between panel-body" aria-label={t('الصفحات', 'Pages')}>
-      {onSize && <PageSize value={page.per_page} onChange={onSize} />}
+      {onSize && <PageSize sizes={sizes} value={page.per_page} onChange={onSize} />}
       <label className="page-size small">
         {t('صفحة', 'Page')}
         <select className="input" aria-label={t('انتقل إلى صفحة', 'Go to page')} value={page.current_page}
@@ -237,9 +237,9 @@ export function Avatar({ name = '', photo, large }) {
 }
 
 /** columns: [{ key, label, render?, num? }] */
-export function Table({ rows, paginate = true, ...props }) {
-  if (!paginate || rows.length <= rowSizes[0]) return <TableRows {...props} rows={rows} />
-  return <PagedList items={rows}>{(visible) => <TableRows {...props} rows={visible} />}</PagedList>
+export function Table({ rows, paginate = true, sizes = rowSizes, ...props }) {
+  if (!paginate || rows.length <= sizes[0]) return <TableRows {...props} rows={rows} />
+  return <PagedList items={rows} sizes={sizes}>{(visible) => <TableRows {...props} rows={visible} />}</PagedList>
 }
 
 function TableRows({ columns, rows, empty, rowKey = 'id', caption }) {

@@ -4,10 +4,12 @@ import { request } from '../../../services/api.js'
 import { useQuery } from '../../../hooks/useApi.js'
 import { CoursePanels } from '../../courses/components/CoursePanels.jsx'
 import { studentPanel } from '../../courses/components/coursePanelItems.js'
-import { Button, Empty, Load, PageHead, Panel, Table } from '../../../components/ui/ui.jsx'
+import { Button, Empty, Load, PagedList, PageHead, Panel, Table } from '../../../components/ui/ui.jsx'
 import { coursesApi } from '../../courses/coursesSlice.js'
 import { studentApi } from '../studentSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
+
+const courseSizes = [3, 5, 10, 20]
 
 function Suggestions() {
   const { t, name, num } = useI18n()
@@ -46,7 +48,11 @@ function Suggestions() {
         {ranked && <p role="status">{t('تم ترتيب الاقتراحات', 'Suggestions ranked')}</p>}
       </form>}
       <Load query={query}>
-        {({ courses }) => (ranked ?? courses).length ? <ul className="list">{(ranked ?? courses).map((c) => <li key={c.id}><div className="grow"><Link className="title" to={`/catalog/${c.id}`}>{name(c)}</Link><p className="meta">{c.reasons.map((r) => reasons[r]).join('، ')}</p></div><span className="muted small">{t(`${num(c.credit_hours)} ساعات`, `${c.credit_hours} credits`)}</span></li>)}</ul> : <Empty title={t('لا اقتراحات حالياً', 'No suggestions right now')} />}
+        {({ courses }) => (ranked ?? courses).length ? (
+          <PagedList key={ranked ? 'ranked' : 'default'} items={ranked ?? courses} sizes={courseSizes}>
+            {(visible) => <ul className="list">{visible.map((c) => <li key={c.id}><div className="grow"><Link className="title" to={`/catalog/${c.id}`}>{name(c)}</Link><p className="meta">{c.reasons.map((r) => reasons[r]).join('، ')}</p></div><span className="muted small">{t(`${num(c.credit_hours)} ساعات`, `${c.credit_hours} credits`)}</span></li>)}</ul>}
+          </PagedList>
+        ) : <Empty title={t('لا اقتراحات حالياً', 'No suggestions right now')} />}
       </Load>
     </Panel>
   )
@@ -69,7 +75,7 @@ export function MyCoursesPage() {
             }))} />}
             <div className="grid cols-main">
               <Panel title={t('مساقات سابقة', 'Completed courses')} flush>
-                <Table rows={completed} empty={t('لم تُكمل أي مساق بعد', 'No completed courses yet')} columns={[
+                <Table rows={completed} sizes={courseSizes} empty={t('لم تُكمل أي مساق بعد', 'No completed courses yet')} columns={[
                   { key: 'course', label: t('المساق', 'Course'), render: (s) => <Link to={`/app/sections/${s.id}`}>{name(s.course)}</Link> }, { key: 'term', label: t('الفصل', 'Term'), render: (s) => name(s.term) },
                   { key: 'final', label: t('العلامة', 'Grade'), num: true, render: (s) => <><strong>{num(s.final_score)}</strong> {letter(s.letter)}</> }, { key: 'review', label: t('تقييمك', 'Your review'), render: (s) => s.reviewed ? t('أُرسل', 'Sent') : <Link to={`/app/sections/${s.id}/review`}>{t('قيّم المساق', 'Review')}</Link> },
                 ]} />
