@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('student/statistics', [Student\RecordController::class, 'statistics']);
         Route::get('student/attendance', [Student\RecordController::class, 'attendance']);
         Route::get('student/recommendations', [Student\RecordController::class, 'recommendations']);
+        Route::post('student/recommendations', [Student\RecordController::class, 'recommendations'])->middleware('throttle:5,1');
         Route::put('student/goal', [Student\RecordController::class, 'goal']);
         Route::post('sections/{section}/enroll', [Student\EnrollmentController::class, 'store']);
         Route::delete('sections/{section}/enroll', [Student\EnrollmentController::class, 'destroy']);

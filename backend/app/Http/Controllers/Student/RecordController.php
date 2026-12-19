@@ -81,7 +81,7 @@ class RecordController extends Controller
     }
 
     /** Suggests open courses with the reason for each suggestion. */
-    public function recommendations(Request $request)
+    public function recommendations(Request $request, LearningAssistant $assistant)
     {
         $student = $request->user()->load('studentProfile.department');
         $taken = $student->enrollments()->where('status', '!=', 'withdrawn')->with('section.course')->get();
@@ -109,7 +109,13 @@ class RecordController extends Controller
                 return $course->only(['id', 'code', 'name', 'name_en', 'credit_hours']) + ['reasons' => $reasons, 'score' => $score];
             });
 
-        return ['courses' => $courses->where('score', '>', 0)->sortByDesc('score')->take(4)->values()];
+        $eligible = $courses->where('score', '>', 0)->sortByDesc('score')->values();
+        if ($request->isMethod('post')) {
+            $goal = $request->validate(['goal' => 'required|string|max:180'])['goal'];
+            $eligible = $assistant->rankCourses($student, $eligible, $goal);
+        }
+
+        return ['courses' => $eligible->take(4), 'ai' => $assistant->isLive()];
     }
 
     public function goal(Request $request)

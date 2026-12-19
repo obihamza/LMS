@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { request } from '../../../services/api.js'
 import { useQuery } from '../../../hooks/useApi.js'
 import { CoursePanels } from '../../courses/components/CoursePanels.jsx'
 import { studentPanel } from '../../courses/components/coursePanelItems.js'
@@ -10,14 +12,41 @@ import { useI18n } from '../../../utils/i18n.js'
 function Suggestions() {
   const { t, name, num } = useI18n()
   const query = useQuery(studentApi, 'recommendations')
+  const [ranked, setRanked] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function rank(event) {
+    event.preventDefault()
+    const goal = event.currentTarget.elements.goal.value.trim()
+    if (!goal || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await request({ url: '/student/recommendations', method: 'post', body: { goal } })
+      setRanked(result.courses)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
   const reasons = {
     major: t('من مساقات تخصصك', 'Part of your major'), faculty: t('من كليتك', 'From your faculty'),
     strong_base: t('حصلت على 80 فأكثر في متطلبه السابق', 'You scored 80 or more in its prerequisite'),
   }
   return (
-    <Panel title={t('مساقات مقترحة لك', 'Suggested for you')} flush>
+    <Panel title={t('مساقات مقترحة لك', 'Suggested for you')}>
+      {query.data?.ai && query.data.courses.length > 0 && <form onSubmit={rank} className="stack">
+        <label>{t('ما المهارة التي تودّ تعلّمها؟', 'What would you like to learn?')}
+          <input className="input" name="goal" maxLength={180} required dir="auto" disabled={busy} onChange={() => setRanked(null)} />
+        </label>
+        <p className="meta">{t('سيُرسل الهدف ومساقاتك المقترحة إلى Gemini. تجنّب البيانات الشخصية.', 'Gemini receives your goal and course suggestions. Avoid personal details.')}</p>
+        <Button type="submit" disabled={busy}>{busy ? t('جارٍ الترتيب…', 'Ranking…') : t('رتّب المساقات حسب هدفي', 'Rank by my goal')}</Button>
+        {error && <p role="alert">{error}</p>}
+        {ranked && <p role="status">{t('تم ترتيب الاقتراحات', 'Suggestions ranked')}</p>}
+      </form>}
       <Load query={query}>
-        {({ courses }) => courses.length ? <ul className="list">{courses.map((c) => <li key={c.id}><div className="grow"><Link className="title" to={`/catalog/${c.id}`}>{name(c)}</Link><p className="meta">{c.reasons.map((r) => reasons[r]).join('، ')}</p></div><span className="muted small">{t(`${num(c.credit_hours)} ساعات`, `${c.credit_hours} credits`)}</span></li>)}</ul> : <Empty title={t('لا اقتراحات حالياً', 'No suggestions right now')} />}
+        {({ courses }) => (ranked ?? courses).length ? <ul className="list">{(ranked ?? courses).map((c) => <li key={c.id}><div className="grow"><Link className="title" to={`/catalog/${c.id}`}>{name(c)}</Link><p className="meta">{c.reasons.map((r) => reasons[r]).join('، ')}</p></div><span className="muted small">{t(`${num(c.credit_hours)} ساعات`, `${c.credit_hours} credits`)}</span></li>)}</ul> : <Empty title={t('لا اقتراحات حالياً', 'No suggestions right now')} />}
       </Load>
     </Panel>
   )

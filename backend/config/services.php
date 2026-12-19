@@ -4,7 +4,7 @@ return [
 
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.1-flash-lite'),
         // Live requests one person may make in a day.
         'daily_limit' => (int) env('GEMINI_DAILY_LIMIT', 60),
     ],
