@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -10,6 +11,35 @@ use Tests\TestCase;
 class AdministrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_dashboard_counts_users_and_only_shows_revenue_with_payment_access(): void
+    {
+        config(['services.payments.currency' => 'usd']);
+        $admin = $this->person('admin', 'active', ['payments']);
+        $member = $this->person('admin', 'active', []);
+        $student = $this->person('student');
+        $section = $this->section();
+        $this->person('instructor', 'pending');
+        $this->person('student')->update(['is_deleted' => true]);
+
+        $this->actingAs($admin)->getJson('/api/admin/dashboard')->assertOk()
+            ->assertJsonPath('totals.users', 5)
+            ->assertJsonPath('totals.revenue', [['currency' => 'usd', 'amount' => 0]]);
+
+        foreach ([['usd', 10.25, 'paid'], ['usd', 4.75, 'paid'], ['eur', 8.5, 'paid'], ['usd', 90, 'refunded'], ['usd', 30, 'pending']] as [$currency, $amount, $status]) {
+            Payment::create([
+                'student_id' => $student->id, 'section_id' => $section->id, 'currency' => $currency,
+                'amount' => $amount, 'status' => $status, 'provider' => 'demo', 'expires_at' => now()->addHour(),
+            ]);
+        }
+
+        $this->getJson('/api/admin/dashboard')->assertOk()->assertJsonPath('totals.revenue', [
+            ['currency' => 'eur', 'amount' => 8.5],
+            ['currency' => 'usd', 'amount' => 15],
+        ]);
+        $this->actingAs($member)->getJson('/api/admin/dashboard')->assertOk()
+            ->assertJsonPath('totals.users', 5)->assertJsonMissingPath('totals.revenue');
+    }
 
     public function test_approval_activates_an_instructor_and_is_audited(): void
     {

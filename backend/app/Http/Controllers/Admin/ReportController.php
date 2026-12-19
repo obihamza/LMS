@@ -7,9 +7,11 @@ use App\Models\AcademicTerm;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
+use App\Models\Payment;
 use App\Models\Section;
 use App\Models\User;
 use App\Services\DecisionList;
+use App\Services\PaymentDesk;
 use App\Services\SectionAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -17,7 +19,7 @@ use Illuminate\Support\Collection;
 class ReportController extends Controller
 {
     /** Totals are for every member. Decisions and activity appear only with the matching permission. */
-    public function dashboard(Request $request, SectionAnalytics $analytics, DecisionList $decisions)
+    public function dashboard(Request $request, SectionAnalytics $analytics, DecisionList $decisions, PaymentDesk $payments)
     {
         $me = $request->user();
         $term = AcademicTerm::current();
@@ -27,6 +29,8 @@ class ReportController extends Controller
         return [
             'term' => $term,
             'totals' => [
+                'users' => User::where('is_deleted', false)->count(),
+                ...($me->permitted('payments') ? ['revenue' => $this->revenue($payments)] : []),
                 'students' => User::active()->where('role', 'student')->count(), 'instructors' => User::active()->where('role', 'instructor')->count(),
                 'sections' => $courses->count(), 'enrollments' => (clone $active)->count(), 'attendance' => round($courses->avg('attendance') ?? 0, 1), 'average' => round($courses->whereNotNull('average')->avg('average') ?? 0, 1),
             ],
@@ -77,6 +81,15 @@ class ReportController extends Controller
         $filter = $request->validate(['action' => 'nullable|string|max:40'])['action'] ?? null;
 
         return AuditLog::with('actor:id,name')->when($filter, fn ($q) => $q->where('action', 'like', "$filter%"))->latest('created_at')->latest('id')->paginate(25);
+    }
+
+    private function revenue(PaymentDesk $payments): Collection
+    {
+        return Payment::where('status', 'paid')
+            ->selectRaw('currency, sum(amount) as amount')
+            ->groupBy('currency')->orderBy('currency')->toBase()->get()
+            ->map(fn ($row) => ['currency' => $row->currency, 'amount' => (float) $row->amount])
+            ->whenEmpty(fn (Collection $totals) => $totals->push(['currency' => $payments->currency(), 'amount' => 0]));
     }
 
     private function courses(?AcademicTerm $term, SectionAnalytics $analytics): Collection
