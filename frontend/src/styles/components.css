@@ -994,6 +994,50 @@ dialog.modal > .panel-body {
   }
 }
 
+.grade-tables .panel-head {
+  align-items: center;
+}
+.grade-tables .panel-head h2 {
+  min-width: 0;
+  max-width: 100%;
+}
+.grade-tables .grade-picker {
+  width: auto;
+  max-width: 100%;
+  font: inherit;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.grade-tables .panel-head > span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@container table-area (min-width: 580px) {
+  .grade-tables .table {
+    table-layout: fixed;
+  }
+  .grade-tables .table :is(th, td) {
+    padding-block: 12px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.5;
+  }
+  .grade-tables .table :is(th, td):not(:first-child) {
+    padding-inline-start: 8px;
+  }
+  .grade-tables .table :is(th, td):not(:last-child) {
+    padding-inline-end: 8px;
+  }
+  .grade-tables .table :is(th, td):last-child {
+    text-align: end;
+  }
+  .grade-tables:not(.transcripts) th:nth-child(1) { width: 32%; }
+  .grade-tables:not(.transcripts) th:nth-child(2) { width: 19%; }
+  .grade-tables:not(.transcripts) th:nth-child(3) { width: 19%; }
+  .grade-tables:not(.transcripts) th:nth-child(4) { width: 12%; }
+  .grade-tables.transcripts th:nth-child(2) { width: 32%; }
+}
+
 .panel-foot {
   margin: 0;
   padding: 12px 0 16px;
