@@ -70,9 +70,13 @@ export function TodayPage() {
             </NextClass>
               </div>
             <CoursePanels label={t('مساقاتي هذا الفصل', 'Courses this term')} items={data.courses.map((c) => studentPanel(i18n, { id: c.section_id, course: c.course, instructor: c.instructor, description: c.course.description, progress: c.progress, grade: c.grade, attendance: c.attendance?.rate, next: c.next_deadline }))} />
-            <div className="grid cols-main">
+            <div className="grid cols-main day-columns">
               <div className="stack">
-                <Panel title={t('القادم', 'Coming up')} action={<Link to="/app/calendar">{t('التقويم', 'Calendar')}</Link>} flush><Timeline sessions={data.sessions} tasks={data.tasks} /></Panel>
+                <Panel title={t('القادم', 'Coming up')} action={<Link to="/app/calendar">{t('التقويم', 'Calendar')}</Link>} flush>
+                  <div className="agenda-items" tabIndex={0} role="region" aria-label={t('جدول المواعيد', 'Upcoming schedule')}>
+                    <Timeline sessions={data.sessions} tasks={data.tasks} />
+                  </div>
+                </Panel>
               </div>
               <div className="stack">
                 {alerts.length > 0 && <Panel title={t('يحتاج انتباهك', 'Needs your attention')}><div className="stack" style={{ gap: 10 }}>{alerts.map((c) => <RiskNote key={c.section_id} course={c.course} risk={c.risk} to={`/app/sections/${c.section_id}`} />)}</div></Panel>}

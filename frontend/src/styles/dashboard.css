@@ -32,6 +32,29 @@
 .dashboard .btn:not(.btn-small) { min-height: 36px; padding: 7px 13px; font-size: 14px; }
 .dashboard .row { gap: 7px; }
 .dashboard .stack { align-content: start; }
+@media (min-width: 1081px) {
+  .cols-main:has(> .panel + .panel),
+  .dashboard .work-columns,
+  .dashboard .day-columns:has(.timeline) {
+    align-items: stretch;
+  }
+  .dashboard .work-columns > .stack,
+  .dashboard .day-columns > .stack:first-child {
+    align-content: stretch;
+  }
+  /* Keep long agendas scrollable within the height of the summary column. */
+  .day-columns .panel:has(> .agenda-items .timeline) {
+    display: flex;
+    flex-direction: column;
+  }
+  .day-columns .agenda-items:has(.timeline) {
+    contain: size;
+    min-height: 380px;
+    flex: 1;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
 
 .dash-metrics {
   display: grid;

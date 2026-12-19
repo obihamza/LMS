@@ -37,24 +37,24 @@ export function WorkPage() {
                 <TeacherFocus data={d} />
               <NextClass session={d.sessions[0]}><Button to={`/app/sessions/${d.sessions[0]?.id}`}>{t('سجّل الحضور', 'Record attendance')}</Button><Button to={`/app/sections/${d.sessions[0]?.section_id}`}>{t('افتح الشعبة', 'Open section')}</Button></NextClass>
               </div>
-              <div className="grid cols-main">
+              <div className="grid cols-main work-columns">
                 <WaitingPeople waiting={d.waiting} onDone={query.reload} />
                 <div className="stack">
                   {work.length > 0 && <Panel title={t('أنهِ ما بدأته', 'Finish what you started')} flush><ul className="list">{work.map((w) => <li key={w.key}><div className="grow"><strong>{w.title}</strong><p className="meta">{w.note}</p></div><Button small to={w.to}>{w.action}</Button></li>)}</ul></Panel>}
                   <Panel title={t('المحاضرات القادمة', 'Upcoming classes')} flush>
                     {d.sessions.length ? <ul className="list">{d.sessions.map((s) => <li key={s.id}><div className="grow"><Link className="title" to={`/app/sessions/${s.id}`}>{name(s.section.course)}</Link><p className="meta">{dateTime(s.starts_at)}{s.room && ` · ${s.room}`}</p></div></li>)}</ul> : <Empty title={t('لا محاضرات قادمة', 'No upcoming classes')} />}
                   </Panel>
+                  {d.sections.length > 0 && <Panel title={t('تقييم مساقاتك', 'Your course ratings')}>
+                    <p className="muted small">{t('كل الفصول · يظهر المتوسط بعد مشاركة ثلاثة طلبة على الأقل.', 'All terms · Averages appear after three students respond.')}</p>
+                    <ul className="list">{[...new Map(d.sections.map(s => [s.course.code, s])).values()].map(({ course, course_feedback: feedback }) =>
+                      <li key={course.code}>
+                        <div className="grow"><strong>{name(course)}</strong><p className="meta">{course.code} · {t('عدد التقييمات', 'Reviews')} {num(feedback.count)}</p></div>
+                        <strong dir="ltr">{feedback.average == null ? '—' : '★ ' + num(feedback.average) + ' / 5'}</strong>
+                      </li>)}</ul>
+                  </Panel>}
                 </div>
               </div>
               {d.sections.length > 0 && <CoursePanels label={t('شعب الفصل الحالي', 'Sections this term')} items={d.sections.map((s) => teachingPanel(i18n, s))} />}
-              {d.sections.length > 0 && <Panel title={t('تقييم مساقاتك', 'Your course ratings')}>
-                <p className="muted small">{t('كل الفصول · يظهر المتوسط بعد مشاركة ثلاثة طلبة على الأقل.', 'All terms · Averages appear after three students respond.')}</p>
-                <ul className="list">{[...new Map(d.sections.map(s => [s.course.code, s])).values()].map(({ course, course_feedback: feedback }) =>
-                  <li key={course.code}>
-                    <div className="grow"><strong>{name(course)}</strong><p className="meta">{course.code} · {t('عدد التقييمات', 'Reviews')} {num(feedback.count)}</p></div>
-                    <strong dir="ltr">{feedback.average == null ? '—' : '★ ' + num(feedback.average) + ' / 5'}</strong>
-                  </li>)}</ul>
-              </Panel>}
               <Panel title={t('أداء الشعب', 'Section performance')} flush>
                 <Table rows={d.sections} empty={t('لا شعب مسندة إليك هذا الفصل', 'No sections assigned this term')} columns={[
                   { key: 'course', label: t('المساق', 'Course'), render: (s) => <><Link to={`/app/sections/${s.id}`}>{name(s.course)}</Link> <span className="muted small">{t('شعبة', 'Sec.')} {num(s.number)}</span></> },
