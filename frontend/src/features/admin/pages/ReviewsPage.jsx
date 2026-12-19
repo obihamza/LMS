@@ -38,7 +38,7 @@ export function ReviewsPage() {
                 <li key={r.id}>
                   <div className="grow">
                     <strong>{name(r.course)}</strong>
-                    <p className="meta">{r.instructor.name} · {name(r.term)}</p>
+                    <p className="meta">{name(r.instructor)} · {name(r.term)}</p>
                     {r.comment && <p>{r.comment}</p>}
                   </div>
                   <div className="review-stars"><span><span className="muted small">{t('المساق', 'Course')}</span><Rating value={r.course_rating} /></span><span><span className="muted small">{t('المدرّس', 'Instructor')}</span><Rating value={r.instructor_rating} /></span></div>

@@ -7,7 +7,7 @@ import { coursesApi } from '../../courses/coursesSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
 
 function Conversation({ sectionId }) {
-  const { t } = useI18n()
+  const { courseLabel, t } = useI18n()
   const query = useQuery(assistantApi, 'history', sectionId)
   const [turns, setTurns] = useState([])
   const [question, setQuestion] = useState('')
@@ -43,7 +43,7 @@ function Conversation({ sectionId }) {
                 {all.map((x) => (
                   <div key={x.id} style={{ display: 'contents' }}>
                     <div className="bubble mine">{x.input}</div>
-                    <div className="bubble">{x.output.answer}{x.output.lessons.length > 0 && <div className="small" style={{ marginTop: 8 }}>{t('من الدروس', 'From lessons')}: {x.output.lessons.map((l, i) => <span key={l.id}>{i > 0 && '، '}<Link to={`/app/lessons/${l.id}`}>{l.title}</Link></span>)}</div>}</div>
+                    <div className="bubble">{x.output.answer}{x.output.lessons.length > 0 && <div className="small" style={{ marginTop: 8 }}>{t('من الدروس', 'From lessons')}: {x.output.lessons.map((l, i) => <span key={l.id}>{i > 0 && '، '}<Link to={`/app/lessons/${l.id}`}>{courseLabel(l.title)}</Link></span>)}</div>}</div>
                   </div>
                 ))}
                 {pending && <><div className="bubble mine">{pending}</div><div className="bubble muted">{t('جار البحث في المحتوى', 'Searching the content')}</div></>}

@@ -96,6 +96,7 @@
 
 /* Surfaces */
 .panel {
+  overflow-wrap: anywhere;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -381,6 +382,9 @@ textarea.input {
 .table-wrap {
   position: relative;
   overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: normal;
 }
 .table {
   width: 100%;
@@ -397,9 +401,14 @@ textarea.input {
   white-space: nowrap;
 }
 .table td {
+  overflow-wrap: break-word;
   padding: 15px 14px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
+}
+.panel > .table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .table tbody tr:last-child td {
   border-bottom: 0;
@@ -439,7 +448,7 @@ textarea.input {
   text-decoration: none;
 }
 .list a.title:hover {
-  text-decoration: underline;
+  color: var(--accent-deep);
 }
 .list .meta {
   color: var(--ink-2);
@@ -924,9 +933,15 @@ dialog.modal > .panel-body {
     border-bottom: 0;
   }
   .table.stacks td {
+    min-width: 0;
     padding: 0;
     border: 0;
     text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table.stacks td :is(.num, .btn, .status) {
+    max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }

@@ -12,16 +12,16 @@ import { useI18n } from '../../../utils/i18n.js'
 import { VideosTab } from '../components/VideosTab.jsx'
 
 function Lessons({ section }) {
-  const { t, num } = useI18n()
+  const { courseLabel, t, num } = useI18n()
   const types = { video: t('فيديو', 'Video'), reading: t('قراءة', 'Reading'), file: t('ملف', 'File') }
   if (!section.modules.length) return <Panel><Empty title={t('لم يُنشر محتوى بعد', 'No content yet')} /></Panel>
   return (
     <div className="grid cols-2">
       {section.modules.map((m) => (
-        <Panel key={m.id} title={m.title} flush>
+        <Panel key={m.id} title={courseLabel(m.title)} flush>
           <ul className="list">{m.lessons.map((l) => {
             const done = section.completed_lessons.includes(l.id)
-            return <li key={l.id}>{done ? <CheckSquare size={20} weight="fill" color="var(--ok)" aria-label={t('مكتمل', 'Completed')} /> : <Square size={20} color="var(--ink-3)" aria-hidden />}<div className="grow"><Link className="title" to={`/app/lessons/${l.id}`}>{l.title}</Link></div><span className="meta num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>
+            return <li key={l.id}>{done ? <CheckSquare size={20} weight="fill" color="var(--ok)" aria-label={t('مكتمل', 'Completed')} /> : <Square size={20} color="var(--ink-3)" aria-hidden />}<div className="grow"><Link className="title" to={`/app/lessons/${l.id}`}>{courseLabel(l.title)}</Link></div><span className="meta num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>
           })}</ul>
         </Panel>
       ))}
@@ -30,7 +30,7 @@ function Lessons({ section }) {
 }
 
 function ReviewForm({ section, onSaved }) {
-  const { t } = useI18n()
+  const { name, t } = useI18n()
   const form = useForm({ course_rating: 0, instructor_rating: 0, comment: '' })
   const [save, busy] = useAction(coursesApi, 'review')
   const ready = form.values.course_rating > 0 && form.values.instructor_rating > 0
@@ -41,7 +41,7 @@ function ReviewForm({ section, onSaved }) {
         <p className="muted">{t('يقرأ تقييمك مركز الحاسوب وحده، ودون اسمك. لا يراه المدرّس ولا الطلبة. يُرسل مرة واحدة ولا يمكن تعديله.', 'Only the Computer Center reads your review, without your name. Your instructor and other students never see it. You send it once and cannot change it.')}</p>
         <div className="form-grid">
           <StarInput label={t('المساق', 'Course')} value={form.values.course_rating} onChange={(v) => form.set('course_rating', v)} />
-          <StarInput label={section.instructor.name} value={form.values.instructor_rating} onChange={(v) => form.set('instructor_rating', v)} />
+          <StarInput label={name(section.instructor)} value={form.values.instructor_rating} onChange={(v) => form.set('instructor_rating', v)} />
         </div>
         <Field label={t('ملاحظتك (اختياري)', 'Comment (optional)')} as="textarea" maxLength={1000} {...form.bind('comment')} />
         <div><Button variant="primary" type="submit" busy={busy} disabled={!ready}>{t('إرسال التقييم', 'Submit review')}</Button></div>
@@ -51,7 +51,7 @@ function ReviewForm({ section, onSaved }) {
 }
 
 function About({ section }) {
-  const { t, lang } = useI18n()
+  const { name, t, lang, rank } = useI18n()
   const navigate = useNavigate()
   const [asking, setAsking] = useState(false)
   const [withdraw, busy] = useAction(coursesApi, 'withdraw')
@@ -64,7 +64,7 @@ function About({ section }) {
       </Panel>
       <Panel title={t('المدرّس', 'Instructor')}>
         <div className="stack" style={{ gap: 8 }}>
-          <Link to={`/instructors/${section.instructor.id}`}><strong>{section.instructor.name}</strong></Link><span>{c.rank}</span><a href={`mailto:${c.email}`}>{c.email}</a>
+          <Link to={`/instructors/${section.instructor.id}`}><strong>{name(section.instructor)}</strong></Link><span>{rank(c)}</span><a href={`mailto:${c.email}`}>{c.email}</a>
           {c.office && <span>{t('المكتب', 'Office')}: {c.office}</span>}{c.office_hours && <span>{t('الساعات المكتبية', 'Office hours')}: {c.office_hours}</span>}
           {section.term.is_current && <div><Button to={`/app/messages/${section.instructor.id}`}>{t('أرسل رسالة', 'Send message')}</Button></div>}
         </div>
@@ -77,7 +77,7 @@ function About({ section }) {
 export function SectionPage() {
   const { id, tab = 'content' } = useParams()
   const i18n = useI18n()
-  const { t, name, num, pct, ago } = i18n
+  const { courseLabel, t, name, num, pct, ago } = i18n
   const query = useQuery(coursesApi, 'detail', id)
   const tabs = { board: t('نقاش الشعبة', 'Q&A'), content: t('المحتوى', 'Content'), videos: t('المحاضرات المصورة', 'Lectures'), work: t('التسليمات والامتحانات', 'Coursework and exams'), announcements: t('الإعلانات', 'Announcements'), review: t('التقييم', 'Review'), about: t('عن المساق', 'About') }
   return (
@@ -86,7 +86,7 @@ export function SectionPage() {
         const s = section.summary
         return (
           <>
-            <PageHead title={name(section.course)} text={`${section.course.code} · ${t('شعبة', 'Section')} ${num(section.number)} · ${section.instructor.name} · ${name(section.term)}`}>
+            <PageHead title={name(section.course)} text={`${section.course.code} · ${t('شعبة', 'Section')} ${num(section.number)} · ${name(section.instructor)} · ${name(section.term)}`}>
               {section.term.is_current && <Button to={`/app/assistant/${section.id}`}>{t('اسأل المساعد الدراسي', 'Ask the study assistant')}</Button>}
             </PageHead>
             <div className="stack" style={{ marginBottom: 32 }}>
@@ -102,7 +102,7 @@ export function SectionPage() {
             {tab === 'content' && <Lessons section={section} />}
             {tab === 'videos' && <VideosTab section={section} />}
             {tab === 'work' && <Panel flush>{section.assessments.length ? <TaskList tasks={section.assessments} /> : <Empty title={t('لا أعمال منشورة بعد', 'Nothing published yet')} />}</Panel>}
-            {tab === 'announcements' && <Panel flush>{section.announcements.length ? <ul className="list">{section.announcements.map((a) => <li key={a.id}><div className="grow"><div className="row between"><strong>{a.title}</strong><span className="muted small">{ago(a.created_at)}</span></div><p className="prose">{a.body}</p></div></li>)}</ul> : <Empty title={t('لا إعلانات', 'No announcements')} />}</Panel>}
+            {tab === 'announcements' && <Panel flush>{section.announcements.length ? <ul className="list">{section.announcements.map((a) => <li key={a.id}><div className="grow"><div className="row between"><strong>{courseLabel(a.title)}</strong><span className="muted small">{ago(a.created_at)}</span></div><p className="prose">{courseLabel(a.body)}</p></div></li>)}</ul> : <Empty title={t('لا إعلانات', 'No announcements')} />}</Panel>}
             {tab === 'review' && <ReviewForm section={section} onSaved={query.reload} />}
             {tab === 'about' && <About section={section} />}
           </>

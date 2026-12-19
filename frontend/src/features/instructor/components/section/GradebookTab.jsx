@@ -6,7 +6,7 @@ import { instructorApi } from '../../instructorSlice.js'
 import { useI18n } from '../../../../utils/i18n.js'
 
 export function GradebookTab({ section }) {
-  const { t, num, pct } = useI18n()
+  const { courseLabel, t, num, pct } = useI18n()
   const query = useQuery(instructorApi, 'gradebook', section.id)
   const [finalize, busy] = useAction(instructorApi, 'finalize')
   const [asking, setAsking] = useState(false)
@@ -18,7 +18,7 @@ export function GradebookTab({ section }) {
           <Panel flush>
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th scope="col">{t('الطالب', 'Student')}</th>{assessments.map((a) => <th key={a.id} scope="col"><Link to={`/app/assessments/${a.id}/submissions`}>{a.title}</Link><br /><span className="num">{num(a.weight)}% · /{num(a.max_score)}</span></th>)}<th scope="col">{t('الحالية', 'Current')}</th><th scope="col">{t('النهائية', 'Final')}</th></tr></thead>
+                <thead><tr><th scope="col">{t('الطالب', 'Student')}</th>{assessments.map((a) => <th key={a.id} scope="col"><Link to={`/app/assessments/${a.id}/submissions`}>{courseLabel(a.title)}</Link><br /><span className="num">{num(a.weight)}% · /{num(a.max_score)}</span></th>)}<th scope="col">{t('الحالية', 'Current')}</th><th scope="col">{t('النهائية', 'Final')}</th></tr></thead>
                 <tbody>{students.map((s) => <tr key={s.id}><th scope="row" style={{ background: 'none', color: 'inherit' }}>{s.name}<br /><span className="muted small num">{s.student_number}</span></th>{assessments.map((a) => { const g = s.scores[a.id]; return <td key={a.id} className="num">{g ? <Link to={`/app/grading/${g.id}`}>{num(g.score)}{!g.published && '*'}</Link> : <span className="muted">—</span>}</td> })}<td className="num"><strong>{pct(s.current)}</strong></td><td className="num">{num(s.final_score)}</td></tr>)}</tbody>
               </table>
             </div>

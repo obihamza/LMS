@@ -36,7 +36,7 @@ const menus = (t, payments) => ({
 
 export function AppLayout({ children }) {
   const i18n = useI18n()
-  const { t } = i18n
+  const { name, t } = i18n
   const dispatch = useDispatch()
   const user = useSelector((state) => state.auth.user)
   const { pathname } = useLocation()
@@ -83,14 +83,14 @@ export function AppLayout({ children }) {
       <div className="app-body">
         <header className="topbar">
           <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={t('القائمة', 'Menu')} onClick={() => setOpenAt(pathname)}><List size={22} /></button>
-          <div className="topbar-user"><strong>{user.name}</strong><span>{mayOpen(user, 'department') ? t('رئيس القسم', 'Department Head') : roleName(t)[user.role]}{user.profile?.student_number && ` · ${user.profile.student_number}`}</span></div>
+          <div className="topbar-user"><strong>{name(user)}</strong><span>{mayOpen(user, 'department') ? t('رئيس القسم', 'Department Head') : roleName(t)[user.role]}{user.profile?.student_number && ` · ${user.profile.student_number}`}</span></div>
           <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
             <ThemeButton />
             <LanguageButton />
             <Link className="icon-btn" to="/app/notifications" aria-label={t(`الإشعارات، غير المقروء ${user.unread_notifications}`, `Notifications, ${user.unread_notifications} unread`)}>
               <Bell size={20} />{user.unread_notifications > 0 && <span className="count" aria-hidden>{user.unread_notifications}</span>}
             </Link>
-            <Link className="icon-btn" to="/app/profile" aria-label={t('الملف الشخصي', 'Profile')} title={t('الملف الشخصي', 'Profile')}>{user.photo ? <Avatar name={user.name} photo={user.photo} /> : <UserCircle size={21} />}</Link>
+            <Link className="icon-btn" to="/app/profile" aria-label={t('الملف الشخصي', 'Profile')} title={t('الملف الشخصي', 'Profile')}>{user.photo ? <Avatar name={name(user)} photo={user.photo} /> : <UserCircle size={21} />}</Link>
             <IconButton label={t('تسجيل الخروج', 'Sign out')} onClick={() => dispatch(logout())}><SignOut size={20} className="flip" /></IconButton>
           </div>
         </header>

@@ -96,13 +96,13 @@ function ReturnForm({ submission, onClose, onDone }) {
 export function GradeSubmissionPage() {
   const [returning, setReturning] = useState(false)
   const { id } = useParams()
-  const { t, num, dateTime, of } = useI18n()
+  const { courseLabel, t, num, dateTime, of } = useI18n()
   const query = useQuery(assessmentsApi, 'submission', id)
   return (
     <Load query={query}>
       {({ submission: s, next, previous, newer, left, phrases, next_is_other_work: otherWork, can_return: canReturn }) => (
         <>
-          <p className="small"><Link to={`/app/assessments/${s.assessment_id}/submissions`}>{s.assessment.title}</Link></p>
+          <p className="small"><Link to={`/app/assessments/${s.assessment_id}/submissions`}>{courseLabel(s.assessment.title)}</Link></p>
           <PageHead title={s.student.name} text={[`${t('محاولة', 'Attempt')} ${num(s.attempt)}`, dateTime(s.submitted_at), left > 0 && t(`بقي لهذا العمل: ${num(left)}`, `${left} left for this work`)].filter(Boolean).join(' · ')}>{s.is_late && <Status value={[t('متأخر', 'Late'), 'warn']} />}{canReturn && <Button onClick={() => setReturning(true)}>{t('إعادة للتعديل', 'Send back')}</Button>}<Button to={`/app/sections/${s.assessment.section_id}/students/${s.student_id}`}>{t('سجل الطالب', 'Student record')}</Button>{next && <Button to={`/app/grading/${next}`}>{otherWork ? t('عمل آخر ينتظر', 'Next assessment') : t('التالي دون حفظ', 'Skip to next')}</Button>}</PageHead>
           <div className="grading">
             <div className="stack">

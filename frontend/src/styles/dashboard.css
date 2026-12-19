@@ -114,15 +114,11 @@
 @container (min-width: 761px) {
   .dashboard .cpanels { height: 318px; }
   .dashboard .cpanels:has(> :only-child):not(:has(.cpanel-meter)) { height: 234px; }
-  .dashboard .cpanel-body { overflow-y: auto; justify-content: safe flex-end; }
-  .dashboard .cpanel.open .cpanel-body { pointer-events: auto; }
   .dashboard .cpanel-name { max-height: 238px; font-size: 16px; }
 }
 @container (max-width: 760px) {
   .dashboard .cpanel-body { padding-top: 0; }
-  .dashboard .cpanel { grid-template-rows: 52px 0fr; }
-  .dashboard .cpanel.open { grid-template-rows: 52px 1fr; }
-  .dashboard .cpanel-tab { height: 52px; gap: 8px; }
+  .dashboard .cpanel-tab { min-height: 52px; gap: 8px; }
   .dashboard .cpanel-name { font-size: 15px; }
 }
 @container (max-width: 960px) {

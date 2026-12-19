@@ -11,7 +11,7 @@ import { NotifyForm } from '../components/section/NotifyForm.jsx'
 /** One student in one section, so a conversation with them can start from the facts. */
 export function StudentRecordPage() {
   const { id, studentId } = useParams()
-  const { t, name, num, pct, dateTime, ago, of } = useI18n()
+  const { courseLabel, t, name, num, pct, dateTime, ago, of } = useI18n()
   const query = useQuery(instructorApi, 'student', `${id}/students/${studentId}`)
   const [writing, setWriting] = useState(false)
   const states = { ...taskState(t), unpublished: [t('صُحح ولم يُنشر', 'Graded, unpublished'), 'info'] }
@@ -34,7 +34,7 @@ export function StudentRecordPage() {
             <p className="muted small">{summary.last_contact ? t(`آخر رسالة منك ${ago(summary.last_contact)}.`, `You last wrote ${ago(summary.last_contact)}.`) : t('لم تراسله من قبل.', 'You have not written to this student yet.')}</p>
             <Panel title={t('الأعمال', 'Coursework')} flush>
               <Table rows={assessments} empty={t('لا أعمال منشورة', 'Nothing published')} columns={[
-                { key: 'title', label: t('العمل', 'Assessment'), render: (a) => <><strong>{a.title}</strong><br /><span className="muted small">{assessmentType(t)[a.type]} · {num(a.weight)}%</span></> }, { key: 'due', label: t('الموعد', 'Date'), render: (a) => dateTime(a.due_at) },
+                { key: 'title', label: t('العمل', 'Assessment'), render: (a) => <><strong>{courseLabel(a.title)}</strong><br /><span className="muted small">{assessmentType(t)[a.type]} · {num(a.weight)}%</span></> }, { key: 'due', label: t('الموعد', 'Date'), render: (a) => dateTime(a.due_at) },
                 { key: 'state', label: t('الحالة', 'Status'), render: (a) => <><Status value={states[a.state]} />{a.is_late && <div className="muted small">{t('متأخر', 'Late')}</div>}</> }, { key: 'score', label: t('العلامة', 'Score'), num: true, render: (a) => (a.score === null ? '—' : of(a.score, a.max_score)) },
                 { key: 'go', label: '', render: (a) => a.submission_id && a.type !== 'exam' && <Button small to={`/app/grading/${a.submission_id}`}>{a.state === 'submitted' ? t('صحّح', 'Grade') : t('عرض', 'Open')}</Button> },
               ]} />

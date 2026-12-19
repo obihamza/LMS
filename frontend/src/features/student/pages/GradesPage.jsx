@@ -6,7 +6,7 @@ import { useI18n } from '../../../utils/i18n.js'
 import { assessmentType } from '../../../utils/labels.js'
 
 export function GradesPage() {
-  const { t, name, num, pct, date, of, letter } = useI18n()
+  const { courseLabel, t, name, num, pct, date, of, letter } = useI18n()
   const query = useQuery(studentApi, 'statistics')
   return (
     <>
@@ -22,7 +22,7 @@ export function GradesPage() {
             <div className="grid cols-2">{courses.map((c) => (
               <Panel key={c.section_id} title={name(c.course)} action={<span>{t('الحالية', 'Current')}: <strong className="num">{pct(c.grade)}</strong> {letter(c.letter)}</span>} flush>
                 <Table caption={name(c.course)} rows={c.assessments} empty={t('لا أعمال منشورة بعد', 'Nothing published yet')} columns={[
-                  { key: 'title', label: t('العمل', 'Item'), render: (a) => <Link to={`/app/assessments/${a.id}`}>{a.title}</Link> }, { key: 'type', label: t('النوع', 'Type'), render: (a) => assessmentType(t)[a.type] },
+                  { key: 'title', label: t('العمل', 'Item'), render: (a) => <Link to={`/app/assessments/${a.id}`}>{courseLabel(a.title)}</Link> }, { key: 'type', label: t('النوع', 'Type'), render: (a) => assessmentType(t)[a.type] },
                   { key: 'due', label: t('الموعد', 'Date'), render: (a) => date(a.due_at) }, { key: 'weight', label: t('الوزن', 'Weight'), num: true, render: (a) => `${num(a.weight)}%` },
                   { key: 'score', label: t('العلامة', 'Score'), num: true, render: (a) => (a.score === null ? <span className="muted">{t('لم تُنشر', 'Not published')}</span> : <strong>{of(a.score, a.max_score)}</strong>) },
                 ]} />

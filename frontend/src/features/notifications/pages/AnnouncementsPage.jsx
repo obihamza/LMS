@@ -32,7 +32,7 @@ function AnnounceForm({ onClose, onDone }) {
 }
 
 export function AnnouncementsPage() {
-  const { t, name, ago, dateTime } = useI18n()
+  const { courseLabel, t, name, ago, dateTime } = useI18n()
   const mayPublish = useSelector((s) => can(s.auth.user, 'announcements'))
   const query = useQuery(communicationApi, 'announcements')
   const [writing, setWriting] = useState(false)
@@ -49,11 +49,11 @@ export function AnnouncementsPage() {
               {announcements.map((a) => (
                 <li key={a.id}>
                   <article className="grow">
-                    <div className="row between"><h2 style={{ fontSize: 16 }}>{a.title}</h2><span className="muted small">{ago(a.created_at)}</span></div>
-                    <p className="prose">{a.body}</p>
-                    <p className="meta">{a.section ? name(a.section.course) : t('إعلان عام', 'University-wide')} · {a.author.name}{a.event_at && ` · ${t('موعد الحدث', 'Event')}: ${dateTime(a.event_at)}`}</p>
+                    <div className="row between"><h2 style={{ fontSize: 16 }}>{courseLabel(a.title)}</h2><span className="muted small">{ago(a.created_at)}</span></div>
+                    <p className="prose">{courseLabel(a.body)}</p>
+                    <p className="meta">{a.section ? name(a.section.course) : t('إعلان عام', 'University-wide')} · {name(a.author)}{a.event_at && ` · ${t('موعد الحدث', 'Event')}: ${dateTime(a.event_at)}`}</p>
                   </article>
-                  {mayPublish && <IconButton label={t(`حذف: ${a.title}`, `Delete: ${a.title}`)} onClick={() => setRemoving(a)}><Trash size={18} /></IconButton>}
+                  {mayPublish && <IconButton label={t(`حذف: ${courseLabel(a.title)}`, `Delete: ${courseLabel(a.title)}`)} onClick={() => setRemoving(a)}><Trash size={18} /></IconButton>}
                 </li>
               ))}
             </ul>
@@ -61,7 +61,7 @@ export function AnnouncementsPage() {
         )}
       </Load>
       {writing && <AnnounceForm onClose={() => setWriting(false)} onDone={() => { setWriting(false); query.reload() }} />}
-      {removing && <Confirm title={t('حذف الإعلان؟', 'Delete announcement?')} text={removing.title} action={t('حذف', 'Delete')} busy={busy} onClose={() => setRemoving(null)} onConfirm={async () => { if ((await remove({ id: removing.id })).ok) query.reload(); setRemoving(null) }} />}
+      {removing && <Confirm title={t('حذف الإعلان؟', 'Delete announcement?')} text={courseLabel(removing.title)} action={t('حذف', 'Delete')} busy={busy} onClose={() => setRemoving(null)} onConfirm={async () => { if ((await remove({ id: removing.id })).ok) query.reload(); setRemoving(null) }} />}
     </>
   )
 }

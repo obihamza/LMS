@@ -61,7 +61,7 @@ function Courses({ courses, total }) {
 
 /** The lecture hall opens to full width while it is scrolled into view. */
 function Showcase({ video }) {
-  const { t, name } = useI18n()
+  const { courseLabel, t, name } = useI18n()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 50%'] })
   const inset = useTransform(scrollYProgress, [0, 1], [2, 0])
@@ -74,7 +74,7 @@ function Showcase({ video }) {
         <div>
           <h2>{t('محاضرات حقيقية تشاهدها الآن', 'Real lectures you can watch now')}</h2>
           <p>{t('جمعنا لكل مساق محاضرات منشورة من مصادر تعليمية معروفة، ورتبناها حسب وحداته.', 'Each course gathers published lectures from well-known educational sources, arranged by module.')}</p>
-          <p className="showcase-now"><strong>{video.title}</strong><br />{name(video.course)}</p>
+          <p className="showcase-now"><strong>{courseLabel(video.title)}</strong><br />{name(video.course)}</p>
           <Button to={`/catalog/${video.course.id}`}>{t('صفحة المساق', 'Course page')}</Button>
         </div>
         <VideoPlayer lesson={video} code={video.course.code} src={video.has_file ? `${apiBase}/previews/${video.id}/file` : undefined} />

@@ -9,7 +9,7 @@ import { Avatar, Button, Empty, Panel, Status } from '../../../components/ui/ui.
 const SHORT = 6
 
 function Item({ item, person, onDone }) {
-  const { t, name, num, ago, dateTime } = useI18n()
+  const { courseLabel, t, name, num, ago, dateTime } = useI18n()
   const [decide, busy] = useAction(instructorApi, 'excuse')
   const answer = async (decision) => {
     if ((await decide({ id: item.id, body: { decision } })).ok) onDone()
@@ -18,7 +18,7 @@ function Item({ item, person, onDone }) {
   if (item.kind === 'submission') {
     return (
       <div className="wait-item">
-        <div className="grow"><p>{item.title} {item.attempt > 1 && <Status value={[t(`نسخة ${num(item.attempt)}`, `Version ${item.attempt}`), 'info']} />} {item.is_late && <Status value={[t('متأخر', 'Late'), 'warn']} />}</p><p className="meta">{course} · {t('سلّم', 'Handed in')} {ago(item.since)}</p></div>
+        <div className="grow"><p>{courseLabel(item.title)} {item.attempt > 1 && <Status value={[t(`نسخة ${num(item.attempt)}`, `Version ${item.attempt}`), 'info']} />} {item.is_late && <Status value={[t('متأخر', 'Late'), 'warn']} />}</p><p className="meta">{course} · {t('سلّم', 'Handed in')} {ago(item.since)}</p></div>
         <Button small to={`/app/grading/${item.id}`}>{t('صحّح', 'Grade')}</Button>
       </div>
     )

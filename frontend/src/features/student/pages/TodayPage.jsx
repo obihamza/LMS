@@ -15,11 +15,11 @@ import { useI18n } from '../../../utils/i18n.js'
 import { assessmentType } from '../../../utils/labels.js'
 
 function Timeline({ sessions, tasks }) {
-  const { t, name, day, time, num } = useI18n()
+  const { courseLabel, t, name, day, time, num } = useI18n()
   const types = assessmentType(t)
   const items = [
-    ...sessions.map((s) => ({ id: `c${s.id}`, at: s.starts_at, kind: 'class', title: name(s.section.course), note: [s.topic, s.room].filter(Boolean).join(' · '), to: `/app/sections/${s.section_id}` })),
-    ...tasks.filter((x) => x.state !== 'overdue').map((x) => ({ id: `t${x.id}`, at: x.due_at, kind: 'work', title: x.title, note: `${types[x.type]} · ${name(x.course)} · ${num(x.weight)}%`, to: `/app/assessments/${x.id}`, action: x.state === 'returned' ? t('عدّل', 'Revise') : ['in_progress', 'draft'].includes(x.state) ? t('أكمل', 'Continue') : x.type === 'quiz' ? t('ابدأ', 'Start') : t('سلّم', 'Submit') })),
+    ...sessions.map((s) => ({ id: `c${s.id}`, at: s.starts_at, kind: 'class', title: name(s.section.course), note: [s.topic, s.room].map(courseLabel).filter(Boolean).join(' · '), to: `/app/sections/${s.section_id}` })),
+    ...tasks.filter((x) => x.state !== 'overdue').map((x) => ({ id: `t${x.id}`, at: x.due_at, kind: 'work', title: courseLabel(x.title), note: `${types[x.type]} · ${name(x.course)} · ${num(x.weight)}%`, to: `/app/assessments/${x.id}`, action: x.state === 'returned' ? t('عدّل', 'Revise') : ['in_progress', 'draft'].includes(x.state) ? t('أكمل', 'Continue') : x.type === 'quiz' ? t('ابدأ', 'Start') : t('سلّم', 'Submit') })),
   ].sort((a, b) => new Date(a.at) - new Date(b.at))
   const late = tasks.filter((x) => x.state === 'overdue')
   const days = Object.entries(Object.groupBy(items, (i) => dayKey(i.at)))
@@ -31,7 +31,7 @@ function Timeline({ sessions, tasks }) {
       {late.length > 0 && (
         <section>
           <h3 className="day-title">{t('فات موعدها', 'Past due')}</h3>
-          <ul className="timeline">{late.map((x) => <li key={x.id} className="overdue"><time>{day(x.due_at)}</time><span className="tick" /><div><Link to={`/app/assessments/${x.id}`}>{x.title}</Link><div className="muted small">{types[x.type]} · {name(x.course)}</div></div><span className="end small muted">{x.accepts_late ? t('يُقبل متأخراً', 'Late work accepted') : t('أُغلق التسليم', 'Closed')}</span></li>)}</ul>
+          <ul className="timeline">{late.map((x) => <li key={x.id} className="overdue"><time>{day(x.due_at)}</time><span className="tick" /><div><Link to={`/app/assessments/${x.id}`}>{courseLabel(x.title)}</Link><div className="muted small">{types[x.type]} · {name(x.course)}</div></div><span className="end small muted">{x.accepts_late ? t('يُقبل متأخراً', 'Late work accepted') : t('أُغلق التسليم', 'Closed')}</span></li>)}</ul>
         </section>
       )}
       {days.map(([key, list]) => (
@@ -48,13 +48,13 @@ function Timeline({ sessions, tasks }) {
 
 export function TodayPage() {
   const i18n = useI18n()
-  const { t, name, num, day, ago, of } = i18n
+  const { courseLabel, t, name, num, day, ago, of } = i18n
   const user = useSelector((s) => s.auth.user)
   const [now] = useState(() => new Date())
   const query = useQuery(studentApi, 'dashboard')
   return (
     <>
-      <PageHead title={t(`أهلاً ${user.name.split(' ')[0]}`, `Hello, ${user.name.split(' ')[0]}`)} text={day(now)} />
+      <PageHead title={t(`أهلاً ${name(user).split(' ')[0]}`, `Hello, ${name(user).split(' ')[0]}`)} text={day(now)} />
       <Load query={query}>
         {(data) => {
           const alerts = data.courses.filter((c) => c.risk.level !== 'ok')
@@ -81,13 +81,13 @@ export function TodayPage() {
               <div className="stack">
                 {alerts.length > 0 && <Panel title={t('يحتاج انتباهك', 'Needs your attention')}><div className="stack" style={{ gap: 10 }}>{alerts.map((c) => <RiskNote key={c.section_id} course={c.course} risk={c.risk} to={`/app/sections/${c.section_id}`} />)}</div></Panel>}
                 <Panel title={t('آخر العلامات', 'Latest grades')} action={data.gpa !== null && <span className="small">{t('المعدل التراكمي', 'GPA')} <strong className="num">{num(data.gpa)}</strong></span>} flush>
-                  {data.recent_grades.length ? <ul className="list">{data.recent_grades.map((g) => <li key={g.id}><div className="grow"><Link className="title" to={`/app/assessments/${g.assessment.id}`}>{g.assessment.title}</Link><p className="meta">{name(g.assessment.section.course)}</p></div><strong className="num">{of(g.score, g.assessment.max_score)}</strong></li>)}</ul> : <Empty title={t('لم تُنشر علامات بعد', 'No grades published yet')} />}
+                  {data.recent_grades.length ? <ul className="list">{data.recent_grades.map((g) => <li key={g.id}><div className="grow"><Link className="title" to={`/app/assessments/${g.assessment.id}`}>{courseLabel(g.assessment.title)}</Link><p className="meta">{name(g.assessment.section.course)}</p></div><strong className="num">{of(g.score, g.assessment.max_score)}</strong></li>)}</ul> : <Empty title={t('لم تُنشر علامات بعد', 'No grades published yet')} />}
                 </Panel>
                 <Panel title={t('إعلانات', 'Announcements')} action={<Link to="/app/announcements">{t('الكل', 'All')}</Link>} flush>
-                  <ul className="list">{data.announcements.map((a) => <li key={a.id}><div className="grow"><strong>{a.title}</strong><p className="meta">{a.section ? name(a.section.course) : t('الجامعة', 'University')} · {ago(a.created_at)}</p></div></li>)}</ul>
+                  <ul className="list">{data.announcements.map((a) => <li key={a.id}><div className="grow"><strong>{courseLabel(a.title)}</strong><p className="meta">{a.section ? name(a.section.course) : t('الجامعة', 'University')} · {ago(a.created_at)}</p></div></li>)}</ul>
                 </Panel>
                 <Panel title={t('مدرّسو هذا الفصل', 'Your instructors')} flush>
-                  <ul className="list">{[...new Map(data.courses.map((c) => [c.instructor.id, c.instructor])).values()].map((i) => <li key={i.id}><div className="grow"><Link className="title" to={`/instructors/${i.id}`}>{i.name}</Link><p className="meta one-line"><a href={`mailto:${i.email}`} title={i.email}>{i.email}</a></p></div><Button small to={`/app/messages/${i.id}`}>{t('راسل', 'Message')}</Button></li>)}</ul>
+                  <ul className="list">{[...new Map(data.courses.map((c) => [c.instructor.id, c.instructor])).values()].map((i) => <li key={i.id}><div className="grow"><Link className="title" to={`/instructors/${i.id}`}>{name(i)}</Link><p className="meta one-line"><a href={`mailto:${i.email}`} title={i.email}>{i.email}</a></p></div><Button small to={`/app/messages/${i.id}`}>{t('راسل', 'Message')}</Button></li>)}</ul>
                 </Panel>
               </div>
             </div>

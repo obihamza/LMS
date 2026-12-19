@@ -11,7 +11,7 @@ import { problemIn, toPayload, withKeys } from '../../exams/utils/questions.js'
 
 /** Saves reviewed drafts to a new quiz or appends them to an existing draft quiz. */
 function SaveDrafts({ section, questions, onInvalid }) {
-  const { t, num } = useI18n()
+  const { courseLabel, t, num } = useI18n()
   const navigate = useNavigate()
   const quizzes = section.assessments.filter((a) => a.type === 'quiz' && a.status === 'draft')
   const [target, setTarget] = useState('')
@@ -36,14 +36,14 @@ function SaveDrafts({ section, questions, onInvalid }) {
   }
   return (
     <div className="row" style={{ alignItems: 'flex-end' }}>
-      <Field label={t('أضفها إلى', 'Add to')} value={target} onChange={(e) => setTarget(e.target.value)}><option value="">{t('كويز جديد (مسودة)', 'A new draft quiz')}</option>{quizzes.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</Field>
+      <Field label={t('أضفها إلى', 'Add to')} value={target} onChange={(e) => setTarget(e.target.value)}><option value="">{t('كويز جديد (مسودة)', 'A new draft quiz')}</option>{quizzes.map((q) => <option key={q.id} value={q.id}>{courseLabel(q.title)}</option>)}</Field>
       <Button variant="primary" busy={creating || saving || (target && !existing.data)} disabled={!questions.length} onClick={submit}>{t(`اعتماد ${num(questions.length)} أسئلة`, `Approve ${questions.length} questions`)}</Button>
     </div>
   )
 }
 
 function Generator({ sectionId }) {
-  const { t } = useI18n()
+  const { courseLabel, t } = useI18n()
   const query = useQuery(coursesApi, 'detail', sectionId)
   const form = useForm({ count: 5, type: 'mixed', difficulty: 'medium' })
   const [modules, setModules] = useState([])
@@ -65,7 +65,7 @@ function Generator({ sectionId }) {
         <div className="stack">
           <Panel>
             <form className="stack" onSubmit={submit}>
-              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="field-label" style={{ marginBottom: 8 }}>{t('الوحدات المشمولة', 'Modules to cover')}</legend><div className="stack" style={{ gap: 8 }}>{section.modules.map((m) => <Check key={m.id} label={m.title} checked={modules.includes(m.id)} onChange={(e) => setModules((list) => (e.target.checked ? [...list, m.id] : list.filter((x) => x !== m.id)))} />)}{section.modules.length === 0 && <p className="muted">{t('لا محتوى في هذه الشعبة بعد.', 'This section has no content yet.')}</p>}</div></fieldset>
+              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="field-label" style={{ marginBottom: 8 }}>{t('الوحدات المشمولة', 'Modules to cover')}</legend><div className="stack" style={{ gap: 8 }}>{section.modules.map((m) => <Check key={m.id} label={courseLabel(m.title)} checked={modules.includes(m.id)} onChange={(e) => setModules((list) => (e.target.checked ? [...list, m.id] : list.filter((x) => x !== m.id)))} />)}{section.modules.length === 0 && <p className="muted">{t('لا محتوى في هذه الشعبة بعد.', 'This section has no content yet.')}</p>}</div></fieldset>
               <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
                 <Field label={t('عدد الأسئلة', 'Number of questions')} type="number" min="1" max="15" required {...form.bind('count')} />
                 <Field label={t('النوع', 'Type')} {...form.bind('type')}><option value="mixed">{t('منوّع', 'Mixed')}</option><option value="choice">{t('اختيار من متعدد', 'Multiple choice')}</option><option value="true_false">{t('صواب أو خطأ', 'True or false')}</option><option value="short">{t('إجابة قصيرة', 'Short answer')}</option></Field>

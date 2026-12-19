@@ -38,7 +38,7 @@ function Sheet({ data }) {
 
 export function SessionPage() {
   const { id } = useParams()
-  const { t, dateTime } = useI18n()
+  const { courseLabel, t, dateTime } = useI18n()
   const query = useQuery(instructorApi, 'session', id)
-  return <Load query={query}>{(data) => <><p className="small"><Link to={`/app/sections/${data.session.section_id}/attendance`}>{t('الحضور', 'Attendance')}</Link></p><PageHead title={t('تسجيل الحضور', 'Record attendance')} text={`${dateTime(data.session.starts_at)}${data.session.room ? ` · ${data.session.room}` : ''}`} /><Sheet key={data.session.id} data={data} /></>}</Load>
+  return <Load query={query}>{(data) => <><p className="small"><Link to={`/app/sections/${data.session.section_id}/attendance`}>{t('الحضور', 'Attendance')}</Link></p><PageHead title={t('تسجيل الحضور', 'Record attendance')} text={`${dateTime(data.session.starts_at)}${data.session.room ? ` · ${courseLabel(data.session.room)}` : ''}`} /><Sheet key={data.session.id} data={data} /></>}</Load>
 }

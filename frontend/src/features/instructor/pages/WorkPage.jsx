@@ -15,19 +15,19 @@ import { assessmentType, riskReason } from '../../../utils/labels.js'
 
 export function WorkPage() {
   const i18n = useI18n()
-  const { t, name, num, pct, day, ago, dateTime } = i18n
+  const { courseLabel, t, name, num, pct, day, ago, dateTime } = i18n
   const user = useSelector((s) => s.auth.user)
   const [now] = useState(() => new Date())
   const query = useQuery(instructorApi, 'dashboard')
   return (
     <>
-      <PageHead title={t(`أهلاً ${user.name}`, `Hello, ${user.name}`)} text={day(now)}>
+      <PageHead title={t(`أهلاً ${name(user)}`, `Hello, ${name(user)}`)} text={day(now)}>
         {user.permissions?.includes('department_head') && <Button variant="primary" to="/app/department">{t('رئاسة القسم', 'Department Head')}</Button>}
       </PageHead>
       <Load query={query}>
         {(d) => {
           const work = [
-            ...d.unpublished.map((a) => ({ key: `a${a.id}`, title: t(`علامات جاهزة لم تُنشر: ${num(a.ready)}`, `${a.ready} grades ready to publish`), note: `${name(a.section.course)} · ${a.title}`, to: `/app/assessments/${a.id}/submissions`, action: t('راجع وانشر', 'Review') })),
+            ...d.unpublished.map((a) => ({ key: `a${a.id}`, title: t(`علامات جاهزة لم تُنشر: ${num(a.ready)}`, `${a.ready} grades ready to publish`), note: `${name(a.section.course)} · ${courseLabel(a.title)}`, to: `/app/assessments/${a.id}/submissions`, action: t('راجع وانشر', 'Review') })),
             ...d.unrecorded.map((s) => ({ key: `s${s.id}`, title: t('محاضرة دون تسجيل حضور', 'Class without attendance'), note: `${name(s.section.course)} · ${dateTime(s.starts_at)}`, to: `/app/sessions/${s.id}`, action: t('سجّل الحضور', 'Record') })),
           ]
           return (
@@ -42,7 +42,7 @@ export function WorkPage() {
                 <div className="stack">
                   {work.length > 0 && <Panel title={t('أنهِ ما بدأته', 'Finish what you started')} flush><ul className="list">{work.map((w) => <li key={w.key}><div className="grow"><strong>{w.title}</strong><p className="meta">{w.note}</p></div><Button small to={w.to}>{w.action}</Button></li>)}</ul></Panel>}
                   <Panel title={t('المحاضرات القادمة', 'Upcoming classes')} flush>
-                    {d.sessions.length ? <ul className="list">{d.sessions.map((s) => <li key={s.id}><div className="grow"><Link className="title" to={`/app/sessions/${s.id}`}>{name(s.section.course)}</Link><p className="meta">{dateTime(s.starts_at)}{s.room && ` · ${s.room}`}</p></div></li>)}</ul> : <Empty title={t('لا محاضرات قادمة', 'No upcoming classes')} />}
+                    {d.sessions.length ? <ul className="list">{d.sessions.map((s) => <li key={s.id}><div className="grow"><Link className="title" to={`/app/sessions/${s.id}`}>{name(s.section.course)}</Link><p className="meta">{dateTime(s.starts_at)}{s.room && ` · ${courseLabel(s.room)}`}</p></div></li>)}</ul> : <Empty title={t('لا محاضرات قادمة', 'No upcoming classes')} />}
                   </Panel>
                   {d.sections.length > 0 && <Panel title={t('تقييم مساقاتك', 'Your course ratings')}>
                     <p className="muted small">{t('كل الفصول · يظهر المتوسط بعد مشاركة ثلاثة طلبة على الأقل.', 'All terms · Averages appear after three students respond.')}</p>
@@ -68,7 +68,7 @@ export function WorkPage() {
                   {d.attention.length ? <ul className="list">{d.attention.map((s) => <li key={`${s.section_id}-${s.id}`}><Avatar name={s.name} photo={s.photo} /><div className="grow"><Link className="title" to={`/app/sections/${s.section_id}/students/${s.id}`}>{s.name}</Link><p className="meta">{name(s.course)} · {s.last_contact ? t(`راسلته ${ago(s.last_contact)}`, `You wrote ${ago(s.last_contact)}`) : t('لم تراسله بعد', 'Not contacted yet')}</p><p className="meta">{s.risk.reasons.map((r) => riskReason(t, r)).join(' · ')}</p></div><Button small to={`/app/messages/${s.id}`}>{t('راسل', 'Message')}</Button></li>)}</ul> : <Empty title={t('لا أحد حالياً', 'No one right now')} />}
                 </Panel>
                 <Panel title={t('مواعيد التسليم القادمة', 'Upcoming deadlines')} flush>
-                  {d.deadlines.length ? <ul className="list">{d.deadlines.map((a) => <li key={a.id}><div className="grow"><Link className="title" to={`/app/assessments/${a.id}`}>{a.title}</Link><p className="meta">{assessmentType(t)[a.type]} · {name(a.section.course)}</p></div><span className="meta">{dateTime(a.due_at)}</span></li>)}</ul> : <Empty title={t('لا مواعيد قادمة', 'No upcoming deadlines')} />}
+                  {d.deadlines.length ? <ul className="list">{d.deadlines.map((a) => <li key={a.id}><div className="grow"><Link className="title" to={`/app/assessments/${a.id}`}>{courseLabel(a.title)}</Link><p className="meta">{assessmentType(t)[a.type]} · {name(a.section.course)}</p></div><span className="meta">{dateTime(a.due_at)}</span></li>)}</ul> : <Empty title={t('لا مواعيد قادمة', 'No upcoming deadlines')} />}
                 </Panel>
               </div>
             </div>
