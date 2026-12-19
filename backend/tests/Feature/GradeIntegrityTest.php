@@ -40,6 +40,27 @@ class GradeIntegrityTest extends TestCase
         return $quiz;
     }
 
+    public function test_quiz_options_are_unique_only_within_each_question(): void
+    {
+        $quiz = $this->assessment($this->section, ['type' => 'quiz', 'status' => 'draft']);
+        $url = "/api/instructor/assessments/$quiz->id/questions";
+        $shared = ['type' => 'true_false', 'options' => ['صواب', 'خطأ'], 'points' => 1, 'source' => 'generated'];
+        $questions = [
+            ['body' => 'First statement', 'correct_answer' => 'صواب'] + $shared,
+            ['body' => 'Second statement', 'correct_answer' => 'خطأ'] + $shared,
+        ];
+
+        $this->actingAs($this->teacher)->putJson($url, compact('questions'))->assertOk();
+        $this->assertSame(2, $quiz->questions()->count());
+
+        $questions[1]['options'] = ['صواب', 'صواب'];
+        $questions[1]['correct_answer'] = 'صواب';
+        $this->putJson($url, compact('questions'))->assertUnprocessable()
+            ->assertJsonValidationErrors('questions.1.options.0')
+            ->assertJsonMissingValidationErrors('questions.0.options.0');
+        $this->assertSame('خطأ', $quiz->questions()->where('position', 2)->firstOrFail()->correct_answer);
+    }
+
     private function fields(Assessment $work, array $change = []): array
     {
         return $change + $work->only(['title', 'type', 'weight', 'max_score', 'status']) + ['due_at' => $work->due_at->toIso8601String(), 'max_attempts' => 1];
