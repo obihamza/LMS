@@ -44,7 +44,7 @@ export function ReviewsPage() {
                   <div className="review-stars"><span><span className="muted small">{t('المساق', 'Course')}</span><Rating value={r.course_rating} /></span><span><span className="muted small">{t('المدرّس', 'Instructor')}</span><Rating value={r.instructor_rating} /></span></div>
                 </li>
               ))}</ul>
-              <Pager page={reviews} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
+              <Pager onSize={(per_page) => setFilters((f) => ({ ...f, per_page, page: 1 }))} page={reviews} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
             </Panel>
           </div>
         )}

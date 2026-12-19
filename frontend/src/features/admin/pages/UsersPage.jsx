@@ -93,7 +93,7 @@ function ImportForm({ onClose, onDone }) {
       ) : (
         <div className="stack">
           <Note tone={result.errors.length ? 'warn' : 'ok'}>{result.summary}</Note>
-          {result.created.length > 0 && <><p>{t('كلمات المرور المؤقتة تظهر مرة واحدة الآن. سلّمها لأصحابها واطلب تغييرها.', 'Temporary passwords are shown once. Hand them over and ask for a change.')}</p><Table rowKey="email" rows={result.created} columns={[{ key: 'name', label: t('الاسم', 'Name') }, { key: 'email', label: t('البريد', 'Email') }, { key: 'password', label: t('كلمة المرور المؤقتة', 'Temporary password'), render: (r) => <code dir="ltr">{r.password}</code> }]} /></>}
+          {result.created.length > 0 && <><p>{t('كلمات المرور المؤقتة تظهر مرة واحدة الآن. سلّمها لأصحابها واطلب تغييرها.', 'Temporary passwords are shown once. Hand them over and ask for a change.')}</p><Table paginate={false} rowKey="email" rows={result.created} columns={[{ key: 'name', label: t('الاسم', 'Name') }, { key: 'email', label: t('البريد', 'Email') }, { key: 'password', label: t('كلمة المرور المؤقتة', 'Temporary password'), render: (r) => <code dir="ltr">{r.password}</code> }]} /></>}
           {result.errors.length > 0 && <Table rowKey="line" rows={result.errors} columns={[{ key: 'line', label: t('السطر', 'Line'), num: true, render: (r) => num(r.line) }, { key: 'message', label: t('السبب', 'Reason') }]} />}
           <div className="modal-foot"><Button variant="primary" onClick={onDone}>{t('تم', 'Done')}</Button></div>
         </div>
@@ -131,7 +131,7 @@ export function UsersPage() {
       <Load query={query}>
         {(page) => (
           <Panel flush>
-            <Table rows={page.data} empty={t('لا نتائج', 'No matches')} columns={[
+            <Table paginate={false} rows={page.data} empty={t('لا نتائج', 'No matches')} columns={[
               { key: 'name', label: t('الاسم', 'Name'), render: (u) => <>{u.role === 'student' && can(user, 'enrollment') ? <Link to={`/app/students/${u.id}`}>{u.name}</Link> : <strong>{u.name}</strong>}<br /><span className="muted small">{u.email}</span></> }, { key: 'role', label: t('النوع', 'Type'), render: (u) => <>{can(u, 'department_head') ? t('رئيس القسم', 'Department Head') : roleName(t)[u.role]}{u.role === 'admin' && <><br /><span className="muted small">{t(`الصلاحيات: ${num(u.permissions?.length ?? 0)} من ${num(total)}`, `${u.permissions?.length ?? 0} of ${total} permissions`)}</span></>}</> },
               { key: 'department', label: t('القسم', 'Department'), render: (u) => name((u.student_profile ?? u.instructor_profile)?.department) }, { key: 'number', label: t('الرقم الجامعي', 'Number'), num: true, render: (u) => u.student_profile?.student_number },
               { key: 'status', label: t('الحالة', 'Status'), render: (u) => <Status value={u.is_deleted ? [t('محذوف', 'Deleted'), 'idle'] : userStatus(t)[u.status]} /> },
@@ -139,7 +139,7 @@ export function UsersPage() {
                 <div className="row actions"><Button small onClick={() => setOpen({ kind: 'form', user: u })}>{t('تعديل', 'Edit')}</Button>{u.id !== me && <>{u.status === 'active' ? <Button small onClick={() => setOpen({ kind: 'suspend', user: u })}>{t('إيقاف', 'Suspend')}</Button> : <Button small busy={busy} onClick={async () => { if ((await setStatus({ id: u.id, body: { status: 'active' } })).ok) query.reload() }}>{t('تفعيل', 'Activate')}</Button>}<Button small variant="danger" onClick={() => setOpen({ kind: 'delete', user: u })}>{t('حذف', 'Delete')}</Button></>}</div>
               )) },
             ]} />
-            <Pager page={page} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
+            <Pager onSize={(per_page) => setFilters((f) => ({ ...f, per_page, page: 1 }))} page={page} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
           </Panel>
         )}
       </Load>
