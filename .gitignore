@@ -1,0 +1,22 @@
+# npm runs from frontend/ or backend/. Ignore accidental root installs.
+/package-lock.json
+/node_modules/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Local database exports and team archives
+/*.sql
+/*.sql.gz
+/*.zip
+/*.rar
+
+# Editor and operating system files
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
