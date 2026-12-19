@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAction, useQuery } from '../../../hooks/useApi.js'
-import { Bars, Columns, Lines, Split } from '../../../components/ui/charts.jsx'
+import { Bars, ChartTable, Columns, Lines, Split } from '../../../components/ui/charts.jsx'
 import { RiskNote } from '../components/RiskNote.jsx'
-import { Button, Empty, Field, Load, Meter, Note, PageHead, Panel, Stats, Status, Table } from '../../../components/ui/ui.jsx'
+import { Button, Empty, Field, Load, Meter, Note, PageHead, Panel, Stats, Status } from '../../../components/ui/ui.jsx'
 import { assistantApi } from '../../assistant/assistantSlice.js'
 import { studentApi } from '../studentSlice.js'
 import { bandFor, neededAverage, projectedGpa, standing } from '../../../utils/grades.js'
@@ -31,7 +31,7 @@ function Position({ courses }) {
           </li>
         ))}
       </ul>
-      <details className="data"><summary>{t('عرض كجدول', 'View as table')}</summary><Table rowKey="section_id" rows={rows} columns={[{ key: 'c', label: t('المساق', 'Course'), render: (c) => name(c.course) }, { key: 'g', label: t('أنت', 'You'), num: true, render: (c) => pct(c.grade) }, { key: 'm', label: t('الوسيط', 'Median'), num: true, render: (c) => pct(c.class.median) }, { key: 'q', label: t('النصف الأوسط', 'Middle half'), num: true, render: (c) => `${num(c.class.q1)} – ${num(c.class.q3)}` }]} /></details>
+      <ChartTable title={t('موقعك في شعبك', 'Where you stand')} rowKey="section_id" rows={rows} columns={[{ key: 'c', label: t('المساق', 'Course'), render: (c) => name(c.course) }, { key: 'g', label: t('أنت', 'You'), num: true, render: (c) => pct(c.grade) }, { key: 'm', label: t('الوسيط', 'Median'), num: true, render: (c) => pct(c.class.median) }, { key: 'q', label: t('النصف الأوسط', 'Middle half'), num: true, render: (c) => `${num(c.class.q1)} – ${num(c.class.q3)}` }]} />
     </>
   )
 }
