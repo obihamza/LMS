@@ -64,8 +64,8 @@ export function CoursePage() {
               <Cover code={course.code} />
             </div>
           </div>
-          <div className="container page grid cols-main">
-            <div className="stack">
+          <div className="container page grid cols-main course-details">
+            {previews.length > 0 && <div className="stack">
               {previews.map((video) => (
                 <section key={video.id}>
                   <h2 style={{ marginBottom: 16 }}>{t('شاهد من المحاضرات', 'Watch a lecture')}</h2>
@@ -73,14 +73,14 @@ export function CoursePage() {
                   <p className="muted" style={{ marginTop: 12 }}>{video.title}</p>
                 </section>
               ))}
-              <section>
-                <h2 style={{ marginBottom: 14 }}>{t('محتوى المساق', 'Course content')}</h2>
-                {outline.length ? <ol className="outline">{outline.map((m) => <li key={m.title}><h3>{m.title}</h3><ul>{m.lessons.map((l) => <li key={l.title}><span>{l.title}</span><span className="num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>)}</ul></li>)}</ol> : <Note>{t('ينشر المدرّس المحتوى بعد فتح شعبة في الفصل الحالي.', 'Content appears once a section opens this term.')}</Note>}
-              </section>
-            </div>
+            </div>}
             <Panel title={term ? name(term) : t('الشعب', 'Sections')} flush>
               {sections.length ? sections.map((s) => <SectionOption key={s.id} section={s} term={term} passed={passed} fee={course.fee} onPay={pay} busy={busy || paying} onEnroll={async (sectionId) => (await enroll({ id: sectionId })).ok && navigate(`/app/sections/${sectionId}`)} />) : <Empty title={t('غير مطروح هذا الفصل', 'Not offered this term')} />}
             </Panel>
+            <section className="course-outline">
+              <h2 style={{ marginBottom: 14 }}>{t('محتوى المساق', 'Course content')}</h2>
+              {outline.length ? <ol className="outline">{outline.map((m) => <li key={m.title}><h3>{m.title}</h3><ul>{m.lessons.map((l) => <li key={l.title}><span>{l.title}</span><span className="num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>)}</ul></li>)}</ol> : <Note>{t('ينشر المدرّس المحتوى بعد فتح شعبة في الفصل الحالي.', 'Content appears once a section opens this term.')}</Note>}
+            </section>
           </div>
         </>
       )}
