@@ -27,7 +27,7 @@ class UserController extends Controller
             ->whereNotIn('role', $hidden)->when($filters['role'] ?? null, fn ($q, $v) => $q->where('role', $v))
             ->where('is_deleted', ($filters['status'] ?? null) === 'deleted')->when(($filters['status'] ?? 'deleted') !== 'deleted', fn ($q) => $q->where('status', $filters['status']))
             ->when($filters['search'] ?? null, fn ($q, $s) => $q->where(fn ($q) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")->orWhereHas('studentProfile', fn ($q) => $q->where('student_number', 'like', "%$s%"))))
-            ->latest('id')->paginate(20);
+            ->latest('id')->paginate($this->pageSize($request, 20));
     }
 
     public function store(Request $request)

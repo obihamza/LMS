@@ -20,7 +20,7 @@ class PaymentController extends Controller
             'premium' => Course::whereNotNull('price')->where('price', '>', 0)->orderBy('code')->get(['id', 'code', 'name', 'name_en', 'price'])->makeVisible('price'),
             'totals' => Payment::selectRaw('status, currency, count(*) as count, sum(amount) as amount')->whereIn('status', ['paid', 'refunded', 'pending'])->groupBy('status', 'currency')->get()
                 ->map(fn ($r) => ['status' => $r->status, 'currency' => $r->currency, 'count' => (int) $r->count, 'amount' => (float) $r->amount]),
-            'payments' => Payment::with('student:id,name', 'section:id,course_id,number', 'section.course:id,code,name,name_en')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(20),
+            'payments' => Payment::with('student:id,name', 'section:id,course_id,number', 'section.course:id,code,name,name_en')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate($this->pageSize($request, 20)),
         ];
     }
 

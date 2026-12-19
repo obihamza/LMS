@@ -31,7 +31,7 @@ export function TasksPage() {
                 <select className="input" aria-label={t('المساق', 'Course')} value={course} onChange={(e) => setCourse(e.target.value)}><option value="">{t('كل المساقات', 'All courses')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}</select>
                 <select className="input" aria-label={t('النوع', 'Type')} value={type} onChange={(e) => setType(e.target.value)}><option value="">{t('كل الأنواع', 'All types')}</option>{Object.entries(assessmentType(t)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
               </div>
-              <Panel flush>{shown.length ? <TaskList tasks={tab === 'done' ? shown.toReversed() : shown} /> : <Empty title={tab === 'late' ? t('لا شيء متأخر', 'Nothing past due') : t('القائمة فارغة', 'Nothing here')} />}</Panel>
+              <Panel flush>{shown.length ? <TaskList key={tab} tasks={tab === 'done' ? shown.toReversed() : shown} /> : <Empty title={tab === 'late' ? t('لا شيء متأخر', 'Nothing past due') : t('القائمة فارغة', 'Nothing here')} />}</Panel>
             </>
           )
         }}

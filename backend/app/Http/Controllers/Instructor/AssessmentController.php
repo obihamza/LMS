@@ -56,9 +56,16 @@ class AssessmentController extends Controller
     {
         $this->authorize('manage', $assessment);
         abort_if($assessment->submissions()->exists(), 422, __('portal.locked'));
+        // A wildcard for both indexes would compare options across the entire quiz.
+        $optionRules = [];
+        $count = min(60, count($request->array('questions')));
+        for ($i = 0; $i < $count; $i++) {
+            $optionRules["questions.$i.options.*"] = 'required|string|max:500|distinct:ignore_case';
+        }
         $data = $request->validate([
-            'questions' => 'present|array|max:60', 'questions.*.type' => 'required|in:choice,true_false,short', 'questions.*.body' => 'required|string|max:3000',
-            'questions.*.options' => 'nullable|array|max:6', 'questions.*.options.*' => 'required|string|max:500|distinct:ignore_case', 'questions.*.correct_answer' => 'required|string|max:3000',
+            'questions' => 'present|array|list|max:60', 'questions.*.type' => 'required|in:choice,true_false,short', 'questions.*.body' => 'required|string|max:3000',
+            'questions.*.options' => 'nullable|array|max:6', 'questions.*.correct_answer' => 'required|string|max:3000',
+            ...$optionRules,
             'questions.*.explanation' => 'nullable|string|max:2000', 'questions.*.points' => 'required|numeric|between:0.5,100', 'questions.*.source' => 'nullable|in:instructor,generated',
         ]);
         foreach ($data['questions'] as $q) {

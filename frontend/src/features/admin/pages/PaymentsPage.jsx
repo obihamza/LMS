@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { useAction, useQuery } from '../../../hooks/useApi.js'
-import { Button, Confirm, Empty, Load, Note, PageHead, Pager, Panel, Stats, Status, Table } from '../../../components/ui/ui.jsx'
+import { PagedList, Button, Confirm, Empty, Load, Note, PageHead, Pager, Panel, Stats, Status, Table } from '../../../components/ui/ui.jsx'
 import { adminApi } from '../adminSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
 import { paymentStatus } from '../../../utils/labels.js'
@@ -34,16 +34,16 @@ export function PaymentsPage() {
               <Note tone={modes[mode][0]}>{modes[mode][1]}</Note>
               <Stats items={[{ label: t('مدفوع', 'Paid'), value: shown('paid'), note: count('paid') }, { label: t('قيد الدفع', 'In progress'), value: shown('pending'), note: count('pending') }, { label: t('مردود', 'Refunded'), value: shown('refunded'), note: count('refunded') }]} />
               <Panel title={t('المساقات المميزة', 'Premium courses')} action={can(user, 'courses') && <Link to="/app/courses">{t('تعديل الرسوم', 'Edit fees')}</Link>} flush>
-                {premium.length ? <ul className="list">{premium.map((c) => <li key={c.id}><div className="grow"><span className="code">{c.code}</span> <strong>{name(c)}</strong></div><span className="num">{money(c.price, currency)}</span></li>)}</ul> : <Empty title={t('لا مساقات برسوم', 'No courses with a fee')} text={t('تُحدد الرسوم من صفحة المساقات.', 'Set a fee from the Courses page.')} />}
+                {premium.length ? <PagedList items={premium}>{(visible) => <ul className="list">{visible.map((c) => <li key={c.id}><div className="grow"><span className="code">{c.code}</span> <strong>{name(c)}</strong></div><span className="num">{money(c.price, currency)}</span></li>)}</ul>}</PagedList> : <Empty title={t('لا مساقات برسوم', 'No courses with a fee')} text={t('تُحدد الرسوم من صفحة المساقات.', 'Set a fee from the Courses page.')} />}
               </Panel>
-              <Panel title={t('العمليات', 'Payments')} action={<select className="input" aria-label={t('الحالة', 'Status')} value={filters.status} onChange={(e) => setFilters({ status: e.target.value, page: 1 })}><option value="">{t('كل الحالات', 'All statuses')}</option>{Object.entries(statuses).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select>} flush>
-                <Table rows={payments.data} empty={t('لا عمليات', 'No payments')} columns={[
+              <Panel title={t('العمليات', 'Payments')} action={<select className="input" aria-label={t('الحالة', 'Status')} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })}><option value="">{t('كل الحالات', 'All statuses')}</option>{Object.entries(statuses).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select>} flush>
+                <Table paginate={false} rows={payments.data} empty={t('لا عمليات', 'No payments')} columns={[
                   { key: 'student', label: t('الطالب', 'Student'), render: (p) => (can(user, 'enrollment') ? <Link to={`/app/students/${p.student.id}`}>{p.student.name}</Link> : <strong>{p.student.name}</strong>) },
                   { key: 'course', label: t('المساق', 'Course'), render: (p) => name(p.section.course) }, { key: 'amount', label: t('المبلغ', 'Amount'), num: true, render: (p) => money(p.amount, p.currency) },
                   { key: 'at', label: t('التاريخ', 'Date'), render: (p) => dateTime(p.paid_at ?? p.created_at) }, { key: 'status', label: t('الحالة', 'Status'), render: (p) => <><Status value={statuses[p.status]} />{p.provider === 'demo' && <div className="muted small">{t('تجريبية', 'Practice')}</div>}</> },
                   { key: 'act', label: '', render: (p) => p.status === 'paid' && <Button small variant="danger" onClick={() => setRefunding(p)}>{t('رد المبلغ', 'Refund')}</Button> },
                 ]} />
-                <Pager page={payments} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
+                <Pager onSize={(per_page) => setFilters((f) => ({ ...f, per_page, page: 1 }))} page={payments} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
               </Panel>
             </div>
           )

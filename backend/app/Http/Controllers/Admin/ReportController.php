@@ -80,7 +80,7 @@ class ReportController extends Controller
     {
         $filter = $request->validate(['action' => 'nullable|string|max:40'])['action'] ?? null;
 
-        return AuditLog::with('actor:id,name')->when($filter, fn ($q) => $q->where('action', 'like', "$filter%"))->latest('created_at')->latest('id')->paginate(25);
+        return AuditLog::with('actor:id,name')->when($filter, fn ($q) => $q->where('action', 'like', "$filter%"))->latest('created_at')->latest('id')->paginate($this->pageSize($request, 25));
     }
 
     private function revenue(PaymentDesk $payments): Collection

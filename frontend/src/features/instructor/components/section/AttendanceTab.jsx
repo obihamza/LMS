@@ -2,7 +2,7 @@ import { apiBase } from '../../../../services/api.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAction, useForm, useQuery } from '../../../../hooks/useApi.js'
-import { Button, Field, Load, Modal, Panel, Status, Table } from '../../../../components/ui/ui.jsx'
+import { PagedList, Button, Field, Load, Modal, Panel, Status, Table } from '../../../../components/ui/ui.jsx'
 import { instructorApi } from '../../instructorSlice.js'
 import { fromInput } from '../../../../utils/dates.js'
 import { useI18n } from '../../../../utils/i18n.js'
@@ -42,7 +42,7 @@ export function AttendanceTab({ section }) {
         return (
           <div className="stack">
             <div><Button variant="primary" onClick={() => setAdding(true)}>{t('لقاء جديد', 'New meeting')}</Button></div>
-            {excuses.length > 0 && <Panel title={t('أعذار تنتظر قرارك', 'Excuses to review')} flush><ul className="list">{excuses.map((x) => <li key={x.id}><div className="grow"><strong>{x.student.name}</strong><p className="meta">{dateTime(x.class_session.starts_at)}</p><p>{x.excuse_text}</p>{x.has_file && <a href={`${apiBase}/instructor/attendance/${x.id}/file`}>{t('تنزيل الوثيقة', 'Download document')}</a>}</div><Button small busy={busy} onClick={() => answer(x.id, 'accepted')}>{t('قبول', 'Accept')}</Button><Button small variant="danger" busy={busy} onClick={() => answer(x.id, 'rejected')}>{t('رفض', 'Reject')}</Button></li>)}</ul></Panel>}
+            {excuses.length > 0 && <Panel title={t('أعذار تنتظر قرارك', 'Excuses to review')} flush><PagedList items={excuses}>{(visible) => <ul className="list">{visible.map((x) => <li key={x.id}><div className="grow"><strong>{x.student.name}</strong><p className="meta">{dateTime(x.class_session.starts_at)}</p><p>{x.excuse_text}</p>{x.has_file && <a href={`${apiBase}/instructor/attendance/${x.id}/file`}>{t('تنزيل الوثيقة', 'Download document')}</a>}</div><Button small busy={busy} onClick={() => answer(x.id, 'accepted')}>{t('قبول', 'Accept')}</Button><Button small variant="danger" busy={busy} onClick={() => answer(x.id, 'rejected')}>{t('رفض', 'Reject')}</Button></li>)}</ul>}</PagedList></Panel>}
             <Panel title={t('اللقاءات السابقة', 'Past meetings')} flush><Table rows={past} columns={columns} empty={t('لا لقاءات سابقة', 'No past meetings')} /></Panel>
             <Panel title={t('ملخص الطلبة', 'Student summary')} action={<span className="muted small">{t(`حد الغياب ${num(limit)}%`, `Absence limit ${limit}%`)}</span>} flush>
               <Table rows={students} columns={[

@@ -11,6 +11,6 @@ export function problemIn(q, t) {
   if (!q.correct_answer?.trim()) return q.type === 'short' ? t('اكتب الإجابة النموذجية', 'Write a model answer') : t('حدد الإجابة الصحيحة', 'Mark the correct answer')
   const options = q.options.map((o) => o.trim()).filter(Boolean)
   if (q.type !== 'short' && options.length < 2) return t('أضف خيارين على الأقل', 'Add at least two options')
-  if (q.type !== 'short' && new Set(options).size !== options.length) return t('الخيارات مكررة', 'Options are repeated')
+  if (q.type !== 'short' && new Set(options.map((o) => o.toLowerCase())).size !== options.length) return t('الخيارات مكررة داخل السؤال نفسه', 'Options must be unique within this question')
   return null
 }

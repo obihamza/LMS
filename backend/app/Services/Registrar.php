@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\AcademicTerm;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Payment;
 use App\Models\Section;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** Enrolment rules shared by students and the Computer Center. */
@@ -39,9 +42,50 @@ class Registrar
         }
     }
 
+    /** Read-only preview. Enrolment still checks the chosen section under lock. */
+    public function coursePlan(User $student): Collection
+    {
+        $term = AcademicTerm::current();
+        $history = Enrollment::where('student_id', $student->id)
+            ->whereIn('status', ['enrolled', 'completed'])->with('section.course')->get();
+        $enrolled = $history->where('status', 'enrolled')->keyBy('section.course_id');
+        $passed = $history->filter->passed()->keyBy('section.course_id');
+        $held = $this->reservations($student)->selectRaw('section_id, count(distinct student_id) as seats')
+            ->groupBy('section_id')->pluck('seats', 'section_id');
+        $sections = Section::where('academic_term_id', $term?->id)
+            ->withCount(['enrollments' => fn ($q) => $q->where('status', 'enrolled')])
+            ->get()->groupBy('course_id');
+
+        return Course::where('status', 'published')->orderBy('code')->get()->map(
+            function ($course) use ($term, $enrolled, $passed, $held, $sections) {
+                $offered = $sections->get($course->id, collect());
+                $open = $offered->where('status', 'open');
+                $state = match (true) {
+                    $enrolled->has($course->id) => 'enrolled',
+                    $passed->has($course->id) => 'passed',
+                    $offered->isEmpty() => 'not_offered',
+                    ! $term?->enrollment_open || $open->isEmpty() => 'closed',
+                    $course->prerequisite_id && ! $passed->has($course->prerequisite_id) => 'prerequisite',
+                    $open->contains(fn ($s) => $s->enrollments_count + $held->get($s->id, 0) < $s->capacity) => 'available',
+                    default => 'full',
+                };
+
+                return $course->only('id', 'code', 'name', 'name_en', 'department_id', 'prerequisite_id', 'credit_hours') + [
+                    'state' => $state,
+                    'section_id' => $enrolled->get($course->id)?->section_id,
+                ];
+            }
+        );
+    }
+
     /** Seats kept for other students while their payment page is open. */
+    private function reservations(User $student)
+    {
+        return Payment::where('student_id', '!=', $student->id)->where('status', 'pending')->where('expires_at', '>', now());
+    }
+
     private function held(User $student, Section $section): int
     {
-        return Payment::where('section_id', $section->id)->where('student_id', '!=', $student->id)->where('status', 'pending')->where('expires_at', '>', now())->distinct()->count('student_id');
+        return $this->reservations($student)->where('section_id', $section->id)->distinct()->count('student_id');
     }
 }

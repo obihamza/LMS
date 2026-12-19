@@ -15,15 +15,15 @@ export function AuditPage() {
   return (
     <>
       <PageHead title={t('سجل العمليات', 'Audit log')} text={t('من غيّر ماذا ومتى. للقراءة فقط.', 'Who changed what, and when. Read only.')} />
-      <div className="filters"><select className="input" aria-label={t('نوع العملية', 'Type')} value={filters.action} onChange={(e) => setFilters({ action: e.target.value, page: 1 })}><option value="">{t('كل العمليات', 'All actions')}</option>{Object.entries(groups).map(([k, v]) => <option key={k} value={`${k}.`}>{v}</option>)}</select></div>
+      <div className="filters"><select className="input" aria-label={t('نوع العملية', 'Type')} value={filters.action} onChange={(e) => setFilters({ ...filters, action: e.target.value, page: 1 })}><option value="">{t('كل العمليات', 'All actions')}</option>{Object.entries(groups).map(([k, v]) => <option key={k} value={`${k}.`}>{v}</option>)}</select></div>
       <Load query={query}>
         {(page) => (
           <Panel flush>
-            <Table rows={page.data} empty={t('لا عمليات', 'No entries')} columns={[
+            <Table paginate={false} rows={page.data} empty={t('لا عمليات', 'No entries')} columns={[
               { key: 'at', label: t('الوقت', 'Time'), render: (a) => dateTime(a.created_at) }, { key: 'action', label: t('العملية', 'Action'), render: (a) => <strong>{auditAction(t, a.action)}</strong> }, { key: 'actor', label: t('المنفذ', 'By'), render: (a) => a.actor?.name ?? t('النظام', 'System') },
               { key: 'change', label: t('التغيير', 'Change'), render: (a) => Object.entries(a.after ?? a.before ?? {}).filter(([k, v]) => !a.before || !a.after || show(a.before[k]) !== show(v)).map(([k, v]) => <div key={k} className="small" dir="ltr" style={{ textAlign: 'start' }}><span className="muted">{k}:</span> {a.before && a.after ? `${show(a.before[k])} → ${show(v)}` : show(v)}</div>) },
             ]} />
-            <Pager page={page} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
+            <Pager onSize={(per_page) => setFilters((f) => ({ ...f, per_page, page: 1 }))} page={page} onPage={(n) => setFilters((f) => ({ ...f, page: n }))} />
           </Panel>
         )}
       </Load>

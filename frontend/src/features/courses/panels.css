@@ -6,7 +6,7 @@
   --open-width: calc(var(--available) * var(--grow) / (var(--count) - 1 + var(--grow)));
   display: flex;
   gap: var(--panel-gap);
-  height: 430px;
+  min-height: 430px;
 }
 .cpanels-box {
   container-type: inline-size;
@@ -204,7 +204,7 @@
   .cpanels {
     --open-width: 100cqw;
     flex-direction: column;
-    height: auto;
+    min-height: 0;
   }
   .cpanel {
     flex: none;
@@ -256,8 +256,6 @@
 /* Titles are too long for a closed panel, so they run upwards like a book spine. */
 @container (min-width: 760.1px) {
   .cpanel.open .cpanel-body {
-    overflow-y: auto;
-    justify-content: safe flex-end;
     pointer-events: auto;
   }
   .cpanel-name {

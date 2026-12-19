@@ -31,7 +31,7 @@ class ModerationController extends Controller
             ],
             'reviews' => $query->with('enrollment.section.course:id,code,name,name_en', 'enrollment.section.instructor:id,name', 'enrollment.section.term:id,name,name_en')
                 ->when($filters['stars'] ?? null, fn ($q, $s) => $q->whereBetween('course_rating', ['low' => [1, 2], 'middle' => [3, 3], 'high' => [4, 5]][$s]))
-                ->orderByRaw('comment is null')->latest()->latest('id')->paginate(15)
+                ->orderByRaw('comment is null')->latest()->latest('id')->paginate($this->pageSize($request, 15))
                 ->through(fn ($r) => $r->only(['id', 'course_rating', 'instructor_rating', 'comment']) + ['course' => $r->enrollment->section->course, 'instructor' => $r->enrollment->section->instructor, 'term' => $r->enrollment->section->term]),
         ];
     }

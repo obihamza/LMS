@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useAction, useQuery } from '../../../hooks/useApi.js'
-import { Button, Empty, Load, PageHead, Panel, Status } from '../../../components/ui/ui.jsx'
+import { PagedList, Button, Empty, Load, PageHead, Panel, Status } from '../../../components/ui/ui.jsx'
 import { unreadChanged } from '../../auth/authSlice.js'
 import { communicationApi } from '../communicationSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
@@ -24,15 +24,17 @@ export function NotificationsPage() {
         {({ notifications }) => (
           <Panel flush>
             {notifications.length === 0 && <Empty title={t('لا إشعارات بعد', 'No notifications yet')} text={t('نخبرك هنا عند نشر علامة أو واجب أو إعلان.', 'New grades, coursework and notices appear here.')} />}
-            <ul className="list">
-              {notifications.map((n) => (
-                <li key={n.id}>
-                  <div className="grow"><strong>{n.title}</strong><p className="meta">{n.body}</p><span className="meta">{ago(n.created_at)}</span></div>
-                  {!n.read_at && <Status value={[t('جديد', 'New'), 'warn']} />}
-                  {n.link && <Button small onClick={async () => { if (!n.read_at) await mark(n.id); navigate(n.link) }}>{t('عرض', 'Open')}</Button>}
-                </li>
-              ))}
-            </ul>
+            <PagedList items={notifications}>{(visible) => (
+              <ul className="list">
+                {visible.map((n) => (
+                  <li key={n.id}>
+                    <div className="grow"><strong>{n.title}</strong><p className="meta">{n.body}</p><span className="meta">{ago(n.created_at)}</span></div>
+                    {!n.read_at && <Status value={[t('جديد', 'New'), 'warn']} />}
+                    {n.link && <Button small onClick={async () => { if (!n.read_at) await mark(n.id); navigate(n.link) }}>{t('عرض', 'Open')}</Button>}
+                  </li>
+                ))}
+              </ul>
+            )}</PagedList>
           </Panel>
         )}
       </Load>

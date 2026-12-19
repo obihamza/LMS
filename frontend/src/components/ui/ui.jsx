@@ -1,5 +1,5 @@
 import { CheckCircle, Info, Star, WarningCircle, X } from '@phosphor-icons/react'
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../utils/i18n.js'
 
@@ -175,12 +175,55 @@ export function Load({ query, children }) {
   return <Loading />
 }
 
-export function Pager({ page, onPage }) {
+const rowSizes = [10, 15, 20, 25, 50]
+
+export function PageSize({ value, sizes = rowSizes, onChange }) {
   const { t, num } = useI18n()
-  if (page.last_page <= 1) return null
+  return (
+    <label className="page-size small">
+      {t('عدد العناصر في الصفحة', 'Show per page')}
+      <select className="input" value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {sizes.map((n) => <option key={n} value={n}>{num(n)}</option>)}
+      </select>
+    </label>
+  )
+}
+
+export function PagedList({ items, children, sizes = rowSizes }) {
+  const [size, setSize] = useState(sizes[0])
+  const [page, setPage] = useState(1)
+  const top = useRef(null)
+  const last = Math.ceil(items.length / size)
+  const current = Math.max(1, Math.min(page, last))
+  const move = (n) => {
+    setPage(n)
+    top.current?.scrollIntoView({ block: 'start' })
+  }
+  return (
+    <>
+      <div className="paged-items" ref={top}>
+        {children(items.slice((current - 1) * size, current * size))}
+      </div>
+      <Pager sizes={sizes} page={{ current_page: current, last_page: last, total: items.length, per_page: size }}
+        onPage={move} onSize={(n) => { setSize(n); move(1) }} />
+    </>
+  )
+}
+
+export function Pager({ page, onPage, onSize, sizes = rowSizes }) {
+  const { t, num } = useI18n()
+  if (page.last_page <= 1 && (!onSize || page.total <= sizes[0])) return null
   return (
     <nav className="row between panel-body" aria-label={t('الصفحات', 'Pages')}>
-      <span className="muted small">{t(`صفحة ${num(page.current_page)} من ${num(page.last_page)}`, `Page ${page.current_page} of ${page.last_page}`)}</span>
+      {onSize && <PageSize sizes={sizes} value={page.per_page} onChange={onSize} />}
+      <label className="page-size small">
+        {t('صفحة', 'Page')}
+        <select className="input" aria-label={t('انتقل إلى صفحة', 'Go to page')} value={page.current_page}
+          disabled={page.last_page <= 1} onChange={(e) => onPage(Number(e.target.value))}>
+          {Array.from({ length: page.last_page }, (_, i) => <option key={i} value={i + 1}>{num(i + 1)}</option>)}
+        </select>
+        {t(`من ${num(page.last_page)}`, `of ${page.last_page}`)}
+      </label>
       <div className="row">
         <Button small disabled={page.current_page <= 1} onClick={() => onPage(page.current_page - 1)}>{t('السابق', 'Previous')}</Button>
         <Button small disabled={page.current_page >= page.last_page} onClick={() => onPage(page.current_page + 1)}>{t('التالي', 'Next')}</Button>
@@ -194,7 +237,12 @@ export function Avatar({ name = '', photo, large }) {
 }
 
 /** columns: [{ key, label, render?, num? }] */
-export function Table({ columns, rows, empty, rowKey = 'id', caption }) {
+export function Table({ rows, paginate = true, sizes = rowSizes, ...props }) {
+  if (!paginate || rows.length <= sizes[0]) return <TableRows {...props} rows={rows} />
+  return <PagedList items={rows} sizes={sizes}>{(visible) => <TableRows {...props} rows={visible} />}</PagedList>
+}
+
+function TableRows({ columns, rows, empty, rowKey = 'id', caption }) {
   const { t } = useI18n()
   if (!rows.length) return <Empty title={empty ?? t('لا توجد سجلات', 'No records')} />
   return (

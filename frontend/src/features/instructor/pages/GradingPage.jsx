@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAction, useQuery } from '../../../hooks/useApi.js'
-import { Avatar, Button, Confirm, Load, PageHead, Panel, Status, Table } from '../../../components/ui/ui.jsx'
+import { PagedList, Avatar, Button, Confirm, Load, PageHead, Panel, Status, Table } from '../../../components/ui/ui.jsx'
 import { assessmentsApi } from '../../assignments/assessmentsSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
 import { assessmentType } from '../../../utils/labels.js'
@@ -26,7 +26,7 @@ export function GradingPage() {
             <div className="stack">
               {unpublished.length > 0 && (
                 <Panel title={t('علامات جاهزة لم تُنشر', 'Grades ready to publish')} flush>
-                  <ul className="list">{unpublished.map((a) => <li key={a.id}><div className="grow"><Link className="title" to={`/app/assessments/${a.id}/submissions`}>{courseLabel(a.title)}</Link><p className="meta">{name(a.section.course)} · {t(`علامات جاهزة: ${num(a.ready)}`, `${a.ready} ready`)}</p></div><Button small onClick={() => setTarget(a)}>{t('نشر', 'Publish')}</Button></li>)}</ul>
+                  <PagedList items={unpublished}>{(visible) => <ul className="list">{visible.map((a) => <li key={a.id}><div className="grow"><Link className="title" to={`/app/assessments/${a.id}/submissions`}>{courseLabel(a.title)}</Link><p className="meta">{name(a.section.course)} · {t(`علامات جاهزة: ${num(a.ready)}`, `${a.ready} ready`)}</p></div><Button small onClick={() => setTarget(a)}>{t('نشر', 'Publish')}</Button></li>)}</ul>}</PagedList>
                 </Panel>
               )}
               {works.length > 0 && (

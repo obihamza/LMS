@@ -2,7 +2,7 @@ import { Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useAction, useForm, useQuery } from '../../../hooks/useApi.js'
-import { Button, Confirm, Empty, Field, IconButton, Load, Modal, PageHead, Panel } from '../../../components/ui/ui.jsx'
+import { PagedList, Button, Confirm, Empty, Field, IconButton, Load, Modal, PageHead, Panel } from '../../../components/ui/ui.jsx'
 import { adminApi } from '../../admin/adminSlice.js'
 import { communicationApi } from '../communicationSlice.js'
 import { fromInput } from '../../../utils/dates.js'
@@ -45,18 +45,20 @@ export function AnnouncementsPage() {
         {({ announcements }) => (
           <Panel flush>
             {announcements.length === 0 && <Empty title={t('لا إعلانات حالياً', 'No announcements')} />}
-            <ul className="list">
-              {announcements.map((a) => (
-                <li key={a.id}>
-                  <article className="grow">
-                    <div className="row between"><h2 style={{ fontSize: 16 }}>{courseLabel(a.title)}</h2><span className="muted small">{ago(a.created_at)}</span></div>
-                    <p className="prose">{courseLabel(a.body)}</p>
-                    <p className="meta">{a.section ? name(a.section.course) : t('إعلان عام', 'University-wide')} · {name(a.author)}{a.event_at && ` · ${t('موعد الحدث', 'Event')}: ${dateTime(a.event_at)}`}</p>
-                  </article>
-                  {mayPublish && <IconButton label={t(`حذف: ${courseLabel(a.title)}`, `Delete: ${courseLabel(a.title)}`)} onClick={() => setRemoving(a)}><Trash size={18} /></IconButton>}
-                </li>
-              ))}
-            </ul>
+            <PagedList items={announcements}>{(visible) => (
+              <ul className="list">
+                {visible.map((a) => (
+                  <li key={a.id}>
+                    <article className="grow">
+                      <div className="row between"><h2 style={{ fontSize: 16 }}>{courseLabel(a.title)}</h2><span className="muted small">{ago(a.created_at)}</span></div>
+                      <p className="prose">{courseLabel(a.body)}</p>
+                      <p className="meta">{a.section ? name(a.section.course) : t('إعلان عام', 'University-wide')} · {name(a.author)}{a.event_at && ` · ${t('موعد الحدث', 'Event')}: ${dateTime(a.event_at)}`}</p>
+                    </article>
+                    {mayPublish && <IconButton label={t(`حذف: ${courseLabel(a.title)}`, `Delete: ${courseLabel(a.title)}`)} onClick={() => setRemoving(a)}><Trash size={18} /></IconButton>}
+                  </li>
+                ))}
+              </ul>
+            )}</PagedList>
           </Panel>
         )}
       </Load>
