@@ -420,6 +420,9 @@
 /* Scroll through the four term photos, keeping each caption beside its image. */
 .story { padding:0; margin-block:clamp(44px,6vw,90px); }
 .story .container { min-height:calc(100svh - 74px); align-content:center; padding-block:18px; }
+@media (prefers-reduced-motion: reduce) {
+  .story .container { min-height: 0; }
+}
 .story-deck { max-width:66svh; }
 .story li.now button { color:var(--accent); }
 @media (prefers-reduced-motion:no-preference) {
