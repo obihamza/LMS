@@ -78,12 +78,12 @@ function Board({ url }) {
   return <div className="stack">
     {(error || postError) && <p role="alert">{postError || error}</p>}
     {!data && !error && <p role="status">{t('جارٍ التحميل…', 'Loading…')}</p>}
-    {data && <div className="grid cols-main">
-      <div className="stack">
+    {data && <div className="grid cols-main section-board">
         {data.writable && <Panel title={t('أسئلة الشعبة', 'Section Q&A')}>
           <p className="meta">{t('يظهر اسمك ومشاركتك لأعضاء الشعبة.', 'Your name and posts are visible to the section.')}</p>
           <Composer send={send} />
         </Panel>}
+      <div className="stack board-posts">
         {!data.posts.length && <Empty title={t('لا أسئلة حتى الآن', 'No questions yet')} />}
         {data.posts.filter(p => !p.parent_id).reverse().map(question =>
           <Panel key={question.id}>

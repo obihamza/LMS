@@ -752,6 +752,21 @@ dialog.modal::backdrop {
 .cols-main > .stack {
   gap: var(--gap);
 }
+@media (min-width: 1081px) {
+  .section-board > aside {
+    grid-area: 1 / 2;
+  }
+  .section-board > .panel,
+  .section-board > aside {
+    align-self: stretch;
+  }
+  .section-board > aside > .panel {
+    height: 100%;
+  }
+  .section-board > .panel + .board-posts {
+    grid-column: 1 / -1;
+  }
+}
 .table th:first-child,
 .table td:first-child {
   padding-inline-start: 0;
