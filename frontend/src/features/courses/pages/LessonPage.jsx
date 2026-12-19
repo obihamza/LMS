@@ -12,7 +12,7 @@ import { useLessonProgress } from '../hooks/useLessonProgress.js'
 
 const lessonIcon = { video: PlayCircle, reading: TextAlignRight, file: FileText }
 function Player({ data }) {
-  const { t, name, num, time, of } = useI18n()
+  const { courseLabel, t, name, num, time, of } = useI18n()
   const { lesson, section, modules, previous, next } = data
   const isStudent = useSelector((s) => s.auth.user.role === 'student')
   const [done, setDone] = useState(Boolean(data.progress?.completed_at))
@@ -29,7 +29,7 @@ function Player({ data }) {
   return (
     <>
       <p className="small"><Link to={`/app/sections/${section.id}`}>{name(section.course)}</Link></p>
-      <PageHead title={lesson.title} text={t(`${lesson.module.title} · ${num(lesson.duration_minutes)} دقيقة`, `${lesson.module.title} · ${lesson.duration_minutes} min`)} />
+      <PageHead title={courseLabel(lesson.title)} text={t(`${courseLabel(lesson.module.title)} · ${num(lesson.duration_minutes)} دقيقة`, `${courseLabel(lesson.module.title)} · ${lesson.duration_minutes} min`)} />
       <div className="player">
         <div className="stack">
           {lesson.type === 'video' && <VideoPlayer lesson={lesson} code={section.course.code} start={data.progress?.position_seconds ?? 0} onPosition={(position) => save({ position_seconds: position })} onEnded={() => mark(true)} />}
@@ -48,11 +48,11 @@ function Player({ data }) {
           <nav>
             {modules.map((m) => (
               <div key={m.id}>
-                <h3 className="day-title">{m.title}</h3>
+                <h3 className="day-title">{courseLabel(m.title)}</h3>
                 {m.lessons.map((l) => {
                   const finished = completed.includes(l.id)
                   const Icon = isStudent ? (finished ? CheckSquare : Square) : lessonIcon[l.type]
-                  return <Link key={l.id} to={`/app/lessons/${l.id}`} aria-current={l.id === lesson.id ? 'page' : undefined} className={finished ? 'done' : ''}><Icon size={18} weight={finished ? 'fill' : 'regular'} aria-label={finished ? t('مكتمل', 'Completed') : undefined} />{l.title}</Link>
+                  return <Link key={l.id} to={`/app/lessons/${l.id}`} aria-current={l.id === lesson.id ? 'page' : undefined} className={finished ? 'done' : ''}><Icon size={18} weight={finished ? 'fill' : 'regular'} aria-label={finished ? t('مكتمل', 'Completed') : undefined} />{courseLabel(l.title)}</Link>
                 })}
               </div>
             ))}

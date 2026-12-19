@@ -7,7 +7,7 @@ import { Button } from '../../../components/ui/ui.jsx'
 
 /** The answer to "what should I do now?": one piece of work, why it comes first, and the button that opens it. */
 export function Focus({ data }) {
-  const { t, name, num, ago, dateTime, pct } = useI18n()
+  const { courseLabel, t, name, num, ago, dateTime, pct } = useI18n()
   const focus = pickFocus(data)
   const { task, next, course } = focus
 
@@ -22,7 +22,7 @@ export function Focus({ data }) {
     }
     const actions = { in_progress: t('أكمل الحل', 'Continue'), returned: t('شاهد الملاحظات وعدّل', 'See the notes and revise'), draft: t('أكمل المسودة', 'Continue the draft'), overdue: t('سلّم الآن', 'Submit now'), open: task.type === 'quiz' ? t('افتح الكويز', 'Open the quiz') : t('ابدأ الحل', 'Start working') }
     view = {
-      code: task.course.code, reason: reasons[task.state], title: task.title, to: `/app/assessments/${task.id}`, action: actions[task.state],
+      code: task.course.code, reason: reasons[task.state], title: courseLabel(task.title), to: `/app/assessments/${task.id}`, action: actions[task.state],
       note: `${assessmentType(t)[task.type]} · ${name(task.course)} · ${num(task.weight)}%`,
       when: [task.state === 'overdue' ? t('كان الموعد', 'It was due') : t('يُغلق', 'Closes'), ago(task.due_at), dateTime(task.due_at)],
     }
@@ -37,7 +37,7 @@ export function Focus({ data }) {
 
   const { to, action, ...card } = view
   return (
-    <FocusCard {...card} next={next && <><span className="muted">{t('وبعده', 'Then')}</span> <Link to={`/app/assessments/${next.id}`}>{next.title}</Link> <span className="muted">{name(next.course)}{t('، ', ', ')}{ago(next.due_at)}</span></>}>
+    <FocusCard {...card} next={next && <><span className="muted">{t('وبعده', 'Then')}</span> <Link to={`/app/assessments/${next.id}`}>{courseLabel(next.title)}</Link> <span className="muted">{name(next.course)}{t('، ', ', ')}{ago(next.due_at)}</span></>}>
       <Button variant="primary" to={to}>{action}</Button>
       {focus.kind === 'task' && <Button to="/app/tasks">{t('كل التسليمات', 'All coursework')}</Button>}
     </FocusCard>

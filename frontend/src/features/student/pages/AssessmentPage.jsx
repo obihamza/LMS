@@ -28,7 +28,7 @@ function Review({ questions }) {
 
 export function AssessmentPage() {
   const { id } = useParams()
-  const { t, name, num, dateTime, pct, of } = useI18n()
+  const { courseLabel, t, name, num, dateTime, pct, of } = useI18n()
   const query = useQuery(assessmentsApi, 'detail', id)
   const [start, starting] = useAction(assessmentsApi, 'start')
   const [asking, setAsking] = useState(false)
@@ -46,11 +46,11 @@ export function AssessmentPage() {
         const returned = last?.status === 'returned' ? last : null
         const result = data.attempts.findLast((x) => x.published_at)
         const d = data.distribution
-        if (data.running) return <><PageHead title={a.title} text={name(a.section.course)} /><Quiz key={data.running.id} assessment={a} running={data.running} serverTime={data.server_time} onDone={query.reload} /></>
+        if (data.running) return <><PageHead title={courseLabel(a.title)} text={name(a.section.course)} /><Quiz key={data.running.id} assessment={a} running={data.running} serverTime={data.server_time} onDone={query.reload} /></>
         return (
           <>
             <p className="small"><Link to={`/app/sections/${a.section_id}/work`}>{name(a.section.course)}</Link></p>
-            <PageHead title={a.title} text={assessmentType(t)[a.type]} />
+            <PageHead title={courseLabel(a.title)} text={assessmentType(t)[a.type]} />
             <div className="grid cols-main">
               <div className="stack">
                 {returned && (
@@ -89,7 +89,7 @@ export function AssessmentPage() {
                 <Panel title={t('التفاصيل', 'Details')} flush>
                   <table className="table"><tbody>
                     <tr><th scope="row">{a.type === 'exam' ? t('الموعد', 'Date') : t('آخر موعد', 'Deadline')}</th><td>{dateTime(work?.deadline ?? a.due_at)}</td></tr>
-                    {a.room && <tr><th scope="row">{t('القاعة', 'Room')}</th><td>{a.room}</td></tr>}
+                    {a.room && <tr><th scope="row">{t('القاعة', 'Room')}</th><td>{courseLabel(a.room)}</td></tr>}
                     {a.duration_minutes && <tr><th scope="row">{t('المدة', 'Duration')}</th><td>{t(`${num(a.duration_minutes)} دقيقة`, `${a.duration_minutes} min`)}</td></tr>}
                     <tr><th scope="row">{t('الوزن', 'Weight')}</th><td className="num">{num(a.weight)}%</td></tr>
                     {(written || a.online) && <tr><th scope="row">{t('المحاولات', 'Attempts')}</th><td className="num">{of(written ? work.used : data.attempts.length, a.max_attempts)}</td></tr>}
