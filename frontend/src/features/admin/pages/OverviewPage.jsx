@@ -5,14 +5,14 @@ import { useQuery } from '../../../hooks/useApi.js'
 import { Bars, Columns, Lines } from '../../../components/ui/charts.jsx'
 import { CenterFocus } from '../components/CenterFocus.jsx'
 import { DecisionList } from '../components/DecisionList.jsx'
-import { Button, Empty, Load, PageHead, Panel } from '../../../components/ui/ui.jsx'
+import { Button, Empty, Load, PageHead, Panel, Stats } from '../../../components/ui/ui.jsx'
 import { adminApi } from '../adminSlice.js'
 import { useI18n } from '../../../utils/i18n.js'
 import { can } from '../../../utils/permissions.js'
 import { auditAction } from '../utils/auditLabels.js'
 
 export function OverviewPage() {
-  const { t, name, num, pct, ago, fullDate } = useI18n()
+  const { t, name, num, pct, money, ago, fullDate } = useI18n()
   const user = useSelector((s) => s.auth.user)
   const query = useQuery(adminApi, 'dashboard')
   return (
@@ -21,6 +21,13 @@ export function OverviewPage() {
       <Load query={query}>
         {(d) => (
           <div className="stack">
+            <Stats items={[
+              { label: t('إجمالي المستخدمين', 'Total Users'), value: num(d.totals.users) },
+              d.totals.revenue && {
+                label: t('الإيرادات', 'Revenue'),
+                value: d.totals.revenue.map(({ amount, currency }) => money(amount, currency)).join(' + '),
+              },
+            ]} />
             <DashboardMetrics counts={[
               [t('الطلبة النشطون', 'Active students'), d.totals.students],
               [t('المدرّسون', 'Instructors'), d.totals.instructors],
