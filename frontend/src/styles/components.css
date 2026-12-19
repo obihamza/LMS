@@ -379,7 +379,26 @@ textarea.input {
 }
 
 /* Tables */
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.page-size select.input {
+  min-width: 76px;
+  width: auto;
+}
+.paged-items {
+  min-width: 0;
+  scroll-margin-top: calc(var(--head, 76px) + 16px);
+}
+.paged-items + nav {
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
 .table-wrap {
+  container: table-area / inline-size;
   position: relative;
   overflow-x: auto;
   min-width: 0;
@@ -909,8 +928,8 @@ dialog.modal > .panel-body {
   width: min(260px, 100%);
 }
 
-/* On a phone each row becomes a block, so no column or button hides beyond the edge. */
-@media (max-width: 620px) {
+/* A table can be narrow even on a desktop when it shares a row with another panel. */
+@container table-area (max-width: 579px) {
   .table.stacks thead {
     position: absolute;
     width: 1px;
