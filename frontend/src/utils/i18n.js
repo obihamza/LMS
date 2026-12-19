@@ -1,5 +1,13 @@
 import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
+import { courseLabel, displayName } from './courseLabels.js'
+
+const ranks = {
+  'أستاذ': 'Professor',
+  'أستاذ مشارك': 'Associate Professor',
+  'أستاذ مساعد': 'Assistant Professor',
+  'محاضر': 'Lecturer',
+}
 
 const locales = { ar: 'ar-JO-u-nu-latn', en: 'en-GB' }
 
@@ -20,7 +28,9 @@ export function createI18n(lang) {
   return {
     lang,
     t,
-    name: (record) => (record ? (lang === 'en' && record.name_en) || record.name : ''),
+    name: (record) => displayName(record, lang),
+    rank: (record) => t(record.rank, record.rank_en || ranks[record.rank] || record.rank),
+    courseLabel: (value) => lang === 'en' ? courseLabel(value) : value,
     num: (value) => (value === null || value === undefined ? '—' : number.format(value)),
     pct: (value) => (value === null || value === undefined ? '—' : `${number.format(Math.round(value * 10) / 10)}%`),
     money: (value, currency) => new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase(), currencyDisplay: 'code' }).format(value),
