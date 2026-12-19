@@ -7,6 +7,7 @@ use App\Models\Assessment;
 use App\Models\AuditLog;
 use App\Models\ClassSession;
 use App\Models\Course;
+use App\Models\Review;
 use App\Models\Section;
 use App\Models\Submission;
 use App\Services\AttemptClock;
@@ -24,6 +25,14 @@ class OverviewController extends Controller
         $instructor = $request->user();
         $sections = Section::with('course.department', 'term')->where('instructor_id', $request->user()->id)->whereHas('term', fn ($q) => $q->where('is_current', true))->get();
         $ids = $sections->pluck('id');
+        // Pool all terms for the same course and teacher. Never send individual scores or comments.
+        $feedback = Review::join('enrollments', 'enrollments.id', '=', 'reviews.enrollment_id')
+            ->join('sections', 'sections.id', '=', 'enrollments.section_id')
+            ->where('sections.instructor_id', $instructor->id)
+            ->whereIn('sections.course_id', $sections->pluck('course_id'))
+            ->groupBy('sections.course_id')
+            ->selectRaw('sections.course_id, count(*) as total, count(distinct enrollments.student_id) as respondents, avg(course_rating) as mean')
+            ->get()->keyBy('course_id');
         $extra = $panels->teaching($sections);
         $attention = $sections->flatMap(fn ($s) => $analytics->students($s)->where('risk.level', 'high')->map(fn ($r) => [
             'id' => $r['id'], 'name' => $r['name'], 'photo' => $r['photo'], 'risk' => $r['risk'], 'section_id' => $s->id, 'course' => $s->course->only(['code', 'name', 'name_en']),
@@ -31,14 +40,19 @@ class OverviewController extends Controller
         $contact = $waiting->lastContact($instructor, $attention->pluck('id'));
 
         return [
-            'sections' => $sections->map(function ($s) use ($analytics, $extra) {
+            'sections' => $sections->map(function ($s) use ($analytics, $extra, $feedback) {
                 $students = $analytics->students($s);
+                $summary = $feedback->get($s->course_id);
 
                 return [
                     ...$s->only(['id', 'number']), 'course' => $s->course->only(['code', 'name', 'name_en']), 'term' => $s->term->only(['name', 'name_en']), 'students_count' => $students->count(), ...$extra[$s->id],
                     'average' => $students->whereNotNull('grade')->avg('grade') ? round($students->whereNotNull('grade')->avg('grade'), 1) : null,
                     'attendance' => round($students->pluck('attendance.rate')->filter()->avg() ?? 0, 1),
                     'progress' => round($students->avg('progress') ?? 0),
+                    'course_feedback' => [
+                        'count' => (int) ($summary?->total ?? 0),
+                        'average' => $summary?->respondents >= 3 ? round($summary->mean, 1) : null,
+                    ],
                     'attention' => $students->where('risk.level', 'high')->count(),
                 ];
             }),

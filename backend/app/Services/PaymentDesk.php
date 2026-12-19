@@ -98,7 +98,7 @@ class PaymentDesk
 
         $back = rtrim(config('services.payments.return_url'), '/')."/app/payments/$payment->id";
         try {
-            $session = $this->stripe("payment-$payment->id")->post('checkout/sessions', [
+            $session = $this->stripe("velmont-checkout-$payment->id-".$payment->created_at->timestamp)->post('checkout/sessions', [
                 'mode' => 'payment', 'client_reference_id' => $payment->id, 'success_url' => $back, 'cancel_url' => $back, 'expires_at' => $payment->expires_at->timestamp,
                 'line_items' => [['quantity' => 1, 'price_data' => [
                     'currency' => $payment->currency, 'unit_amount' => $this->minor($payment), 'product_data' => ['name' => "{$section->course->code} {$section->course->name_en}"],
@@ -184,7 +184,7 @@ class PaymentDesk
             abort_unless($this->mode() === 'stripe', 422, __('portal.payment_off'));
             try {
                 $intent = $this->stripe()->get("checkout/sessions/$payment->reference")->json('payment_intent');
-                $this->stripe("refund-$payment->id")->post('refunds', ['payment_intent' => $intent]);
+                $this->stripe("velmont-refund-$payment->reference")->post('refunds', ['payment_intent' => $intent]);
             } catch (ConnectionException|RequestException $e) {
                 $this->unavailable($e);
             }

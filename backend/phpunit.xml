@@ -15,6 +15,9 @@
         </include>
     </source>
     <php>
+        <env name="GEMINI_API_KEY" value="" force="true"/>
+        <env name="PAYMENTS" value="off" force="true"/>
+        <env name="STRIPE_SECRET" value="" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

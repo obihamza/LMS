@@ -1,3 +1,4 @@
+import { SectionBoard } from '../../notifications/components/SectionBoard.jsx'
 import { courseDescription } from '../../courses/utils/courseDescription.js'
 import { CheckSquare, Square } from '@phosphor-icons/react'
 import { useState } from 'react'
@@ -78,7 +79,7 @@ export function SectionPage() {
   const i18n = useI18n()
   const { t, name, num, pct, ago } = i18n
   const query = useQuery(coursesApi, 'detail', id)
-  const tabs = { content: t('المحتوى', 'Content'), videos: t('المحاضرات المصورة', 'Lectures'), work: t('التسليمات والامتحانات', 'Coursework and exams'), announcements: t('الإعلانات', 'Announcements'), review: t('التقييم', 'Review'), about: t('عن المساق', 'About') }
+  const tabs = { board: t('نقاش الشعبة', 'Q&A'), content: t('المحتوى', 'Content'), videos: t('المحاضرات المصورة', 'Lectures'), work: t('التسليمات والامتحانات', 'Coursework and exams'), announcements: t('الإعلانات', 'Announcements'), review: t('التقييم', 'Review'), about: t('عن المساق', 'About') }
   return (
     <Load query={query}>
       {(section) => {
@@ -97,6 +98,7 @@ export function SectionPage() {
               {section.term.is_current && s.risk.level !== 'ok' && <RiskNote course={section.course} risk={s.risk} />}
             </div>
             <nav className="tabs" aria-label={t('أقسام المساق', 'Course sections')}>{Object.entries(tabs).map(([key, label]) => <NavLink key={key} to={`/app/sections/${id}/${key}`} className={key === tab ? 'active' : ''}>{label}</NavLink>)}</nav>
+            {tab === 'board' && <SectionBoard section={section} />}
             {tab === 'content' && <Lessons section={section} />}
             {tab === 'videos' && <VideosTab section={section} />}
             {tab === 'work' && <Panel flush>{section.assessments.length ? <TaskList tasks={section.assessments} /> : <Empty title={t('لا أعمال منشورة بعد', 'Nothing published yet')} />}</Panel>}

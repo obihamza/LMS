@@ -21,6 +21,20 @@ The interface supports Arabic with right-to-left layouts and English with left-t
 
 **How a course reaches the catalog.** An instructor submits a proposal. A department head can publish it or return it with a revision note. Laravel checks that the proposal is pending, belongs to the head's department, and was submitted by someone else. It records the decision and notifies the instructor. Administrators with course permissions can also review proposals.
 
+## Screenshots
+
+These screens use a fresh database populated with sample accounts.
+
+| Student dashboard in Arabic | Instructor dashboard in English |
+| --- | --- |
+| ![Student dashboard with coursework and grades](docs/screenshots/student.png) | ![Instructor work list and progress](docs/screenshots/instructor.png) |
+
+| Section discussion and progress badges | Course feedback and performance |
+| --- | --- |
+| ![Student question and instructor reply](docs/screenshots/discussion.png) | ![Course averages and review counts](docs/screenshots/ratings.png) |
+
+The instructor sees a course average across their own sections after at least three distinct students respond. Review comments and individual scores remain private.
+
 ## Local setup
 
 These commands use Windows PowerShell and start from the repository root, the folder containing `backend/` and `frontend/`. Use the full project source. If you received the team archives, assemble all contributions first.
@@ -55,8 +69,8 @@ Edit the following entries in `backend/.env`. Replace the database credentials w
 
 ```dotenv
 APP_ENV=local
-APP_URL=http://127.0.0.1:8014
-FRONTEND_URL=http://127.0.0.1:4173
+APP_URL=http://127.0.0.1:8000
+FRONTEND_URL=http://localhost:5173
 SANCTUM_STATEFUL_DOMAINS=127.0.0.1:4173,localhost:4173,localhost:5173,127.0.0.1:5173
 
 DB_CONNECTION=mysql
@@ -77,7 +91,7 @@ php artisan migrate
 For sample courses and users, complete [Demo accounts](#demo-accounts) before starting the server. Otherwise, start the API now.
 
 ```powershell
-php artisan serve --host=127.0.0.1 --port=8014
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 ### 3. Start React
@@ -90,27 +104,24 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm ci
 ```
 
-Set these values in `frontend/.env`. The original template uses port 8001, so change it to match the Laravel server above.
+Check that `frontend/.env` points to the same port as Laravel.
 
 ```dotenv
 VITE_API_URL=/api
-API_URL=http://127.0.0.1:8014
+API_URL=http://127.0.0.1:8000
 ```
 
 ```powershell
-npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
+npm run dev -- --host localhost --port 5173 --strictPort
 ```
 
-Open [the campus](http://127.0.0.1:4173/), [the catalog](http://127.0.0.1:4173/catalog), or [the sign-in page](http://127.0.0.1:4173/login).
+Open [the campus](http://localhost:5173/), [the catalog](http://localhost:5173/catalog), or [the sign-in page](http://localhost:5173/login).
 
 ## Demo accounts
 
 Use an empty local database for demo data. The main seeder creates related academic terms, courses, sections, enrollments, assessments, and messages. Running it again on populated tables can cause duplicate records or constraint errors.
 
-Before seeding, check [DatabaseSeeder.php](backend/database/seeders/DatabaseSeeder.php) to identify your version.
-
-- **Original source** uses the shared `DEMO_PASSWORD` constant. Replace the fixed value with a private local password before seeding. Keep credentials out of commits. For a shared repository, move the password to a required backend environment variable.
-- **Team package** reads `DEMO_SEED_PASSWORD` from `backend/.env`. Set a private value of at least 12 characters before seeding.
+The demo accounts use the shared `DEMO_PASSWORD` constant in [DatabaseSeeder.php](backend/database/seeders/DatabaseSeeder.php). Use these fixtures only in an isolated local environment. Never seed a production database.
 
 From `backend/`, run the following once.
 
@@ -160,6 +171,13 @@ See the [frontend guide](docs/frontend.md) for folder conventions, API configura
 The learning assistant runs in demo mode when `GEMINI_API_KEY` is empty. Set a server-side Google AI Studio key and configure `GEMINI_MODEL` to enable model-backed responses.
 
 Payments default to `PAYMENTS=off`. Use `demo` for a local simulation or `stripe` with test credentials for checkout testing. Keep provider keys in `backend/.env`. Values prefixed with `VITE_` are visible to browsers.
+
+### Exercise the integrations locally
+
+- **Gemini** — Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the backend environment. Try a fictional learning goal in **My courses**, ask a lesson question, then generate a quiz or request grading feedback as an instructor. Only send course material and submissions you have permission to share. Instructors review suggestions before publishing.
+- **Stripe** — Set `PAYMENTS=stripe`, a test-only `STRIPE_SECRET` and `FRONTEND_URL=http://localhost:5173`. Use a premium section with a free seat and met prerequisites. Verify the student payment record after returning from Checkout. A pending session can be resumed until it expires. A refund should remove enrollment access.
+- **Webhook** — Use a signing secret issued for the LMS endpoint `/api/payments/webhook` in `STRIPE_WEBHOOK_SECRET`. For local testing without forwarding, the student payment detail page queries Stripe on return. Background confirmations require webhook configuration.
+- **Existing installation** — Back up the database and review `php artisan migrate:status`. For an already populated LMS database missing only the board table, run `php artisan migrate --path=database/migrations/2026_12_19_000001_create_section_posts_table.php`. Do not reseed existing accounts.
 
 ## Tests
 
