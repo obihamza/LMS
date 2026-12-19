@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Empty, Panel } from '../../../components/ui/ui.jsx'
+import { PagedList, Button, Empty, Panel } from '../../../components/ui/ui.jsx'
 import { request } from '../../../services/api.js'
 import { useI18n } from '../../../utils/i18n.js'
 
@@ -85,14 +85,18 @@ function Board({ url }) {
         </Panel>}
       <div className="stack board-posts">
         {!data.posts.length && <Empty title={t('لا أسئلة حتى الآن', 'No questions yet')} />}
-        {data.posts.filter(p => !p.parent_id).reverse().map(question =>
-          <Panel key={question.id}>
-            {author(question)}
-            <ul className="list">{data.posts.filter(p => p.parent_id === question.id).map(reply =>
-              <li key={reply.id}><div className="grow">{author(reply)}</div></li>)}</ul>
-            {data.writable && <details><summary style={{ cursor: 'pointer' }}>{t('أضف ردّاً', 'Reply')}</summary>
-              <Composer parent={question.id} send={send} /></details>}
-          </Panel>)}
+        <PagedList items={data.posts.filter(p => !p.parent_id).reverse()}>{(visible) => (
+          <div className="stack">
+            {visible.map(question =>
+              <Panel key={question.id}>
+                {author(question)}
+                <ul className="list">{data.posts.filter(p => p.parent_id === question.id).map(reply =>
+                  <li key={reply.id}><div className="grow">{author(reply)}</div></li>)}</ul>
+                {data.writable && <details><summary style={{ cursor: 'pointer' }}>{t('أضف ردّاً', 'Reply')}</summary>
+                  <Composer parent={question.id} send={send} /></details>}
+              </Panel>)}
+          </div>
+        )}</PagedList>
       </div>
       <aside><Panel title={t('إنجاز الدروس', 'Lesson leaderboard')}>
         {progress != null && <p>{progress > 0 ? '★ ' + badge : t('أكمل أول درس لكسب شارة', 'Complete a lesson to earn a badge')} · {pct(progress)}</p>}
