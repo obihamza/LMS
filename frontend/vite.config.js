@@ -14,7 +14,20 @@ export default defineConfig(({ mode, command }) => {
     '/sanctum': { target },
   }
   return {
-    plugins: [react()],
+    plugins: [react(), {
+      name: 'section-board-updates',
+      configureServer(server) {
+        // Send only a refresh signal over Vite's development WebSocket.
+        // Laravel authorizes every read and never broadcasts the post itself.
+        proxy[prefix].configure = (upstream) => {
+          upstream.on('proxyRes', (response, req) => {
+            if (response.statusCode === 201 && req.method === 'POST' && /\/sections\/\d+\/board$/.test(req.url)) {
+              server.ws.send('board:changed', {})
+            }
+          })
+        }
+      },
+    }],
     server: { proxy },
     preview: { proxy },
     build: {

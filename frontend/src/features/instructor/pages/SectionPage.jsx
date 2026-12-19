@@ -1,3 +1,4 @@
+import { SectionBoard } from '../../notifications/components/SectionBoard.jsx'
 import { NavLink, useParams } from 'react-router-dom'
 import { useQuery } from '../../../hooks/useApi.js'
 import { Load, PageHead } from '../../../components/ui/ui.jsx'
@@ -12,13 +13,14 @@ import { StudentsTab } from '../components/section/StudentsTab.jsx'
 import { VideosTab } from '../components/section/VideosTab.jsx'
 import { WorkTab } from '../components/section/WorkTab.jsx'
 
-const panels = { content: ContentTab, videos: VideosTab, work: WorkTab, students: StudentsTab, gradebook: GradebookTab, attendance: AttendanceTab, analytics: AnalyticsTab, announcements: NoticesTab }
+const panels = { board: SectionBoard, content: ContentTab, videos: VideosTab, work: WorkTab, students: StudentsTab, gradebook: GradebookTab, attendance: AttendanceTab, analytics: AnalyticsTab, announcements: NoticesTab }
 
 export function SectionPage() {
   const { id, tab = 'content' } = useParams()
   const { t, name, num } = useI18n()
   const query = useQuery(coursesApi, 'detail', id)
   const labels = {
+    board: t('نقاش الشعبة', 'Q&A'),
     content: t('المحتوى', 'Content'), videos: t('المحاضرات المصورة', 'Lectures'), work: t('الواجبات والاختبارات', 'Assessments'), students: t('الطلبة', 'Students'), gradebook: t('سجل العلامات', 'Gradebook'),
     attendance: t('الحضور', 'Attendance'), analytics: t('التحليلات', 'Analytics'), announcements: t('الإشعارات', 'Notices'),
   }
