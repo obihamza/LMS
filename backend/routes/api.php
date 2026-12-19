@@ -11,6 +11,7 @@ use App\Http\Controllers\Instructor;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\SectionController;
+use App\Http\Controllers\SectionBoardController;
 use App\Http\Controllers\Student;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +48,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::get('sections', [SectionController::class, 'index']);
     Route::get('sections/{section}', [SectionController::class, 'show']);
+    Route::get('sections/{section}/board', [SectionBoardController::class, 'index']);
+    Route::post('sections/{section}/board', [SectionBoardController::class, 'store'])->middleware('throttle:15,1');
     Route::get('lessons/{lesson}', [SectionController::class, 'lesson']);
     Route::get('lessons/{lesson}/file', [SectionController::class, 'lessonFile']);
     Route::get('assessments/{assessment}', [AssessmentController::class, 'show']);
