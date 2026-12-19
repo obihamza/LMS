@@ -22,8 +22,8 @@ export function CenterFocus({ items }) {
     no_term: () => [t('لا يوجد فصل حالي', 'There is no current term'), t('حدد الفصل الحالي لتعمل الشعب والحضور.', 'Set one so sections and attendance work.')],
     enrollment_open: () => [t('التسجيل ما زال مفتوحاً', 'Enrolment is still open'), t(`الأسبوع ${num(first.week)} من الفصل`, `Week ${first.week} of the term`)],
     next_term: () => [t('الفصل القادم غير معرّف', 'The next term is not set up'), t(`ينتهي الحالي يوم ${fullDate(first.term.ends_on)}`, `This one ends on ${fullDate(first.term.ends_on)}`)],
-    grades: () => [name(first.course), t('علامات نهائية لم تُعتمد', 'Final grades not approved'), first.instructor.name],
-    seats: () => [name(first.course), t('الشعبة على وشك الامتلاء', 'The section is nearly full'), first.instructor.name],
+    grades: () => [name(first.course), t('علامات نهائية لم تُعتمد', 'Final grades not approved'), name(first.instructor)],
+    seats: () => [name(first.course), t('الشعبة على وشك الامتلاء', 'The section is nearly full'), name(first.instructor)],
   }
   const [title, ...note] = view[first.kind]()
   const code = first.code ?? first.course?.code

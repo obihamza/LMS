@@ -19,7 +19,7 @@ function ReturnForm({ item, onClose, onDone }) {
     <Modal title={t('إعادة المساق للتعديل', 'Return course for changes')} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         <p><span className="code">{item.code}</span> <strong>{name(item)}</strong></p>
-        <Field as="textarea" rows={4} required maxLength={500} label={t('ما المطلوب تعديله؟', 'What should change?')} hint={item.person && t(`تصل هذه الملاحظة إلى ${item.person}.`, `${item.person} receives this note.`)} error={errors.note} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Field as="textarea" rows={4} required maxLength={500} label={t('ما المطلوب تعديله؟', 'What should change?')} hint={item.person && t(`تصل هذه الملاحظة إلى ${name(item.person)}.`, `${name(item.person)} receives this note.`)} error={errors.note} value={note} onChange={(e) => setNote(e.target.value)} />
         <div className="modal-foot"><Button onClick={onClose}>{t('إلغاء', 'Cancel')}</Button><Button variant="primary" type="submit" busy={busy}>{t('إعادة للتعديل', 'Return')}</Button></div>
       </form>
     </Modal>
@@ -50,7 +50,7 @@ function SeatsForm({ item, onClose, onDone }) {
 }
 
 function Decision({ item, onDone }) {
-  const { t, name, num, money, ago, fullDate } = useI18n()
+  const { t, name, num, money, ago, fullDate, rank } = useI18n()
   const [asking, setAsking] = useState(false)
   const [setStatus, deciding] = useAction(adminApi, 'setStatus')
   const [decideCourse, approving] = useAction(adminApi, 'decideCourse')
@@ -66,9 +66,9 @@ function Decision({ item, onDone }) {
   if (item.kind === 'account') {
     return (
       <li>
-        <div className="grow"><strong>{item.person}</strong><p>{t('يطلب حساب مدرّس', 'Asks for an instructor account')}{item.department && <> · {name(item.department)}</>}{item.rank && <> · {item.rank}</>}</p><p className="meta">{item.email} · {ago(item.since)}</p></div>
+        <div className="grow"><strong>{name(item.person)}</strong><p>{t('يطلب حساب مدرّس', 'Asks for an instructor account')}{item.department && <> · {name(item.department)}</>}{item.rank && <> · {rank(item)}</>}</p><p className="meta">{item.email} · {ago(item.since)}</p></div>
         <div className="row"><Button small variant="primary" busy={deciding} onClick={() => decideAccount('active')}>{t('موافقة', 'Approve')}</Button><Button small variant="danger" onClick={() => setAsking(true)}>{t('رفض', 'Reject')}</Button></div>
-        {asking && <Confirm title={t('رفض الطلب؟', 'Reject this request?')} text={t(`لن يستطيع ${item.person} الدخول. يمكنك تفعيل الحساب لاحقاً من صفحة المستخدمين.`, `${item.person} will not be able to sign in. You can activate the account later from Users.`)} action={t('رفض', 'Reject')} busy={deciding} onClose={close} onConfirm={() => decideAccount('rejected')} />}
+        {asking && <Confirm title={t('رفض الطلب؟', 'Reject this request?')} text={t(`لن يستطيع ${name(item.person)} الدخول. يمكنك تفعيل الحساب لاحقاً من صفحة المستخدمين.`, `${name(item.person)} will not be able to sign in. You can activate the account later from Users.`)} action={t('رفض', 'Reject')} busy={deciding} onClose={close} onConfirm={() => decideAccount('rejected')} />}
       </li>
     )
   }
@@ -82,7 +82,7 @@ function Decision({ item, onDone }) {
           <p><span className="code">{item.code}</span> <strong>{name(item)}</strong></p>
           <p className="prose quote">{t(item.description, item.description_en || item.description)}</p>
           <p className="meta">{t('مساق مقترح', 'Proposed course')} · {name(item.department)} · {t(`الساعات: ${num(item.credit_hours)}`, `${item.credit_hours} credits`)}{item.prerequisite && <> · {t('يتطلب', 'Requires')} {name(item.prerequisite)}</>}</p>
-          <p className="meta">{item.person} · {ago(item.since)}</p>
+          <p className="meta">{name(item.person)} · {ago(item.since)}</p>
         </div>
         <div className="row"><Button small variant="primary" busy={approving} onClick={approve}>{t('اعتماد', 'Approve')}</Button><Button small onClick={() => setAsking(true)}>{t('إعادة للتعديل', 'Return')}</Button></div>
         {asking && <ReturnForm item={item} onClose={close} onDone={finish} />}
@@ -93,9 +93,9 @@ function Decision({ item, onDone }) {
     const back = async () => ((await refund({ id: item.id })).ok ? finish() : close())
     return (
       <li>
-        <div className="grow"><strong>{item.person}</strong><p>{t(`دفع ${money(item.amount, item.currency)} لمساق ${name(item.course)} ولا يوجد تسجيل قائم فيه.`, `Paid ${money(item.amount, item.currency)} for ${name(item.course)} and is not enrolled now.`)}</p><p className="meta">{ago(item.since)}</p></div>
+        <div className="grow"><strong>{name(item.person)}</strong><p>{t(`دفع ${money(item.amount, item.currency)} لمساق ${name(item.course)} ولا يوجد تسجيل قائم فيه.`, `Paid ${money(item.amount, item.currency)} for ${name(item.course)} and is not enrolled now.`)}</p><p className="meta">{ago(item.since)}</p></div>
         <Button small onClick={() => setAsking(true)}>{t('رد المبلغ', 'Refund')}</Button>
-        {asking && <Confirm title={t('رد المبلغ كاملاً؟', 'Refund the full amount?')} text={t(`يُرد ${money(item.amount, item.currency)} إلى ${item.person}. لا يمكن التراجع.`, `${money(item.amount, item.currency)} goes back to ${item.person}. This cannot be undone.`)} action={t('رد المبلغ', 'Refund')} busy={refunding} onClose={close} onConfirm={back} />}
+        {asking && <Confirm title={t('رد المبلغ كاملاً؟', 'Refund the full amount?')} text={t(`يُرد ${money(item.amount, item.currency)} إلى ${name(item.person)}. لا يمكن التراجع.`, `${money(item.amount, item.currency)} goes back to ${name(item.person)}. This cannot be undone.`)} action={t('رد المبلغ', 'Refund')} busy={refunding} onClose={close} onConfirm={back} />}
       </li>
     )
   }
@@ -103,7 +103,7 @@ function Decision({ item, onDone }) {
     const left = item.capacity - item.taken
     return (
       <li>
-        <div className="grow"><strong>{name(item.course)} · {t('شعبة', 'Section')} {num(item.number)}</strong><p>{left > 0 ? t(`المقاعد الباقية: ${num(left)} من ${num(item.capacity)}`, `${left} of ${item.capacity} seats left`) : t('امتلأت المقاعد', 'No seats left')}</p><p className="meta">{item.instructor.name}</p></div>
+        <div className="grow"><strong>{name(item.course)} · {t('شعبة', 'Section')} {num(item.number)}</strong><p>{left > 0 ? t(`المقاعد الباقية: ${num(left)} من ${num(item.capacity)}`, `${left} of ${item.capacity} seats left`) : t('امتلأت المقاعد', 'No seats left')}</p><p className="meta">{name(item.instructor)}</p></div>
         <div className="row"><Button small onClick={() => setAsking(true)}>{t('زيادة المقاعد', 'Add seats')}</Button><Button small to="/app/sections">{t('فتح شعبة ثانية', 'Open another section')}</Button></div>
         {asking && <SeatsForm item={item} onClose={close} onDone={finish} />}
       </li>
@@ -112,7 +112,7 @@ function Decision({ item, onDone }) {
   if (item.kind === 'grades') {
     return (
       <li>
-        <div className="grow"><strong>{name(item.course)} · {t('شعبة', 'Section')} {num(item.number)}</strong><p>{t(`انتهى الفصل ولم تُعتمد علامات نهائية. الطلبة: ${num(item.students)}`, `The term ended without approved final grades. Students: ${item.students}`)}</p><p className="meta">{item.instructor.name} · {name(item.term)}</p></div>
+        <div className="grow"><strong>{name(item.course)} · {t('شعبة', 'Section')} {num(item.number)}</strong><p>{t(`انتهى الفصل ولم تُعتمد علامات نهائية. الطلبة: ${num(item.students)}`, `The term ended without approved final grades. Students: ${item.students}`)}</p><p className="meta">{name(item.instructor)} · {name(item.term)}</p></div>
         <Button small to={`/app/messages/${item.instructor.id}`}>{t('راسل المدرّس', 'Message instructor')}</Button>
       </li>
     )

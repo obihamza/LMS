@@ -17,7 +17,7 @@ export function OverviewPage() {
   const query = useQuery(adminApi, 'dashboard')
   return (
     <>
-      <PageHead title={t(`أهلاً ${user.name}`, `Hello, ${user.name}`)} text={query.data?.term && `${name(query.data.term)} · ${fullDate(query.data.term.starts_on)} – ${fullDate(query.data.term.ends_on)}`}>{can(user, 'reports') && <Button to="/app/reports">{t('التقارير', 'Reports')}</Button>}</PageHead>
+      <PageHead title={t(`أهلاً ${name(user)}`, `Hello, ${name(user)}`)} text={query.data?.term && `${name(query.data.term)} · ${fullDate(query.data.term.starts_on)} – ${fullDate(query.data.term.ends_on)}`}>{can(user, 'reports') && <Button to="/app/reports">{t('التقارير', 'Reports')}</Button>}</PageHead>
       <Load query={query}>
         {(d) => (
           <div className="stack">
@@ -46,7 +46,7 @@ export function OverviewPage() {
               <Panel title={t('المساقات الأكثر تسجيلاً', 'Most enrolled courses')} action={can(user, 'reports') && <Link to="/app/reports">{t('التقرير الكامل', 'Full report')}</Link>}><Bars format={num} rows={d.top_courses.map((c) => ({ key: c.id, label: name(c), note: c.instructor, value: c.students }))} /></Panel>
               <Panel title={t('التسجيلات حسب الفصل', 'Enrolments by term')}><Columns height={182} rows={d.trend.map((x) => ({ ...x, label: name(x) }))} x={{ key: 'label', label: t('الفصل', 'Term') }} series={{ key: 'enrollments', label: t('التسجيلات', 'Enrolments') }} format={num} /></Panel>
               <Panel title={t('التسجيلات حسب الكلية', 'Enrolments by faculty')}><Bars format={num} rows={d.faculties.map((f) => ({ label: name(f), value: f.enrollments, note: t(`الطلبة: ${num(f.students)}`, `${f.students} students`) }))} /></Panel>
-              {can(user, 'audit') && <Panel title={t('آخر العمليات', 'Recent activity')} action={<Link to="/app/audit">{t('السجل الكامل', 'Full log')}</Link>} flush><ul className="list">{d.audit.map((a) => <li key={a.id}><div className="grow"><strong>{auditAction(t, a.action)}</strong><p className="meta">{a.actor?.name ?? t('النظام', 'System')}</p></div><span className="meta">{ago(a.created_at)}</span></li>)}</ul></Panel>}
+              {can(user, 'audit') && <Panel title={t('آخر العمليات', 'Recent activity')} action={<Link to="/app/audit">{t('السجل الكامل', 'Full log')}</Link>} flush><ul className="list">{d.audit.map((a) => <li key={a.id}><div className="grow"><strong>{auditAction(t, a.action)}</strong><p className="meta">{a.actor ? name(a.actor) : t('النظام', 'System')}</p></div><span className="meta">{ago(a.created_at)}</span></li>)}</ul></Panel>}
             </div>
           </div>
         )}
