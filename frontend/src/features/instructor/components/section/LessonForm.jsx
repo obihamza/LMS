@@ -7,7 +7,7 @@ import { useI18n } from '../../../../utils/i18n.js'
 
 /** Adds or edits a lesson. With `modules` it also asks which module the lesson belongs to. */
 export function LessonForm({ moduleId, modules, lesson, type: startType = 'reading', onClose, onDone }) {
-  const { t } = useI18n()
+  const { courseLabel, t } = useI18n()
   const form = useForm({ module_id: moduleId ?? modules?.[0]?.id, title: lesson?.title ?? '', type: lesson?.type ?? startType, body: lesson?.body ?? '', url: lesson?.url ?? '', duration_minutes: lesson?.duration_minutes ?? 10, is_preview: Boolean(lesson?.is_preview) })
   const [file, setFile] = useState(null)
   const [save, busy] = useAction(coursesApi, lesson ? 'updateLesson' : 'addLesson')
@@ -25,7 +25,7 @@ export function LessonForm({ moduleId, modules, lesson, type: startType = 'readi
       <form className="stack" onSubmit={submit}>
         <Field label={t('العنوان', 'Title')} required maxLength={190} {...form.bind('title')} />
         <div className="form-grid">
-          {modules && !lesson ? <Field label={t('الوحدة', 'Module')} {...form.bind('module_id')}>{modules.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</Field>
+          {modules && !lesson ? <Field label={t('الوحدة', 'Module')} {...form.bind('module_id')}>{modules.map((m) => <option key={m.id} value={m.id}>{courseLabel(m.title)}</option>)}</Field>
             : <Field label={t('النوع', 'Type')} {...form.bind('type')}><option value="reading">{t('قراءة', 'Reading')}</option><option value="video">{t('فيديو', 'Video')}</option><option value="file">{t('ملف', 'File')}</option></Field>}
           <Field label={t('المدة (دقائق)', 'Length (minutes)')} type="number" min="1" max="600" required {...form.bind('duration_minutes')} />
         </div>

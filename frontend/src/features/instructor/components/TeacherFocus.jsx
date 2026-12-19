@@ -4,7 +4,7 @@ import { Button } from '../../../components/ui/ui.jsx'
 
 /** The answer to "who is waiting for me?": the person who has waited longest, and what they need. */
 export function TeacherFocus({ data }) {
-  const { t, name, num, ago, dateTime } = useI18n()
+  const { courseLabel, t, name, num, ago, dateTime } = useI18n()
   const { people, counts } = data.waiting
   if (!people.length) {
     return (
@@ -16,7 +16,7 @@ export function TeacherFocus({ data }) {
   const [person] = people
   const [item] = person.items
   const view = {
-    submission: { note: item.title, to: `/app/grading/${item.id}`, action: t('صحّح عمله', 'Grade their work') },
+    submission: { note: courseLabel(item.title), to: `/app/grading/${item.id}`, action: t('صحّح عمله', 'Grade their work') },
     excuse: { note: t('عذر غياب ينتظر قرارك', 'An absence excuse needs your decision'), to: `/app/sections/${item.section_id}/attendance`, action: t('راجع العذر', 'Review the excuse') },
     message: { note: t('رسالة لم تُقرأ', 'An unread message'), to: `/app/messages/${person.id}`, action: t('اقرأ الرسالة وردّ', 'Read and reply') },
   }[item.kind]

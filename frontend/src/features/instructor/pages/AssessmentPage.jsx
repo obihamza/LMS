@@ -76,7 +76,7 @@ function Submissions({ id }) {
 
 export function AssessmentPage() {
   const { id, tab = 'settings' } = useParams()
-  const { t, name } = useI18n()
+  const { courseLabel, t, name } = useI18n()
   const navigate = useNavigate()
   const query = useQuery(assessmentsApi, 'detail', id)
   const [update, busy] = useAction(assessmentsApi, 'update')
@@ -91,7 +91,7 @@ export function AssessmentPage() {
         return (
           <>
             <p className="small"><Link to={`/app/sections/${a.section_id}/work`}>{name(a.section.course)}</Link></p>
-            <PageHead title={a.title} text={assessmentType(t)[a.type]}>
+            <PageHead title={courseLabel(a.title)} text={assessmentType(t)[a.type]}>
               <Status value={courseStatus(t)[a.status]} />
               {a.status === 'draft' ? <Button variant="primary" busy={busy} onClick={() => setStatus('published')}>{t('نشر للطلبة', 'Publish')}</Button> : !data.locked && <Button busy={busy} onClick={() => setStatus('draft')}>{t('إرجاع إلى مسودة', 'Return to draft')}</Button>}
               {!data.locked && <Button variant="danger" onClick={() => setAsking(true)}>{t('حذف', 'Delete')}</Button>}
@@ -100,7 +100,7 @@ export function AssessmentPage() {
             {tab === 'settings' && <Panel><AssessmentForm key={`${a.id}-${a.status}`} assessment={a} busy={busy} onSubmit={async (body) => { const r = await update({ id, body: { ...body, status: a.status } }); if (!r.ok) return r.errors; query.reload(); return null }} /></Panel>}
             {tab === 'questions' && <Questions key={data.questions.map((q) => q.id).join()} data={data} reload={query.reload} />}
             {tab === 'submissions' && <Submissions id={id} />}
-            {asking && <Confirm title={t('حذف هذا العمل؟', 'Delete this assessment?')} text={a.title} action={t('حذف', 'Delete')} busy={removing} onClose={() => setAsking(false)} onConfirm={async () => { const r = await remove({ id }); setAsking(false); if (r.ok) navigate(`/app/sections/${a.section_id}/work`) }} />}
+            {asking && <Confirm title={t('حذف هذا العمل؟', 'Delete this assessment?')} text={courseLabel(a.title)} action={t('حذف', 'Delete')} busy={removing} onClose={() => setAsking(false)} onConfirm={async () => { const r = await remove({ id }); setAsking(false); if (r.ok) navigate(`/app/sections/${a.section_id}/work`) }} />}
           </>
         )
       }}
