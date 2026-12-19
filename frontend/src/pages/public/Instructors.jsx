@@ -4,17 +4,9 @@ import { Reveal } from '../../components/animations/Motion.jsx'
 import { useI18n } from '../../utils/i18n.js'
 import './instructors.css'
 
-const ranks = {
-  'أستاذ': 'Professor',
-  'أستاذ مشارك': 'Associate Professor',
-  'أستاذ مساعد': 'Assistant Professor',
-  'محاضر': 'Lecturer',
-}
-
 function Profile({ person }) {
-  const { t, name } = useI18n()
+  const { rank, name } = useI18n()
   const title = name(person)
-  const rank = t(person.rank, person.rank_en || ranks[person.rank] || person.rank)
   const department = name(person.department)
   return (
     <Link className="teacher-profile" to={`/instructors/${person.id}`}>
@@ -27,7 +19,7 @@ function Profile({ person }) {
       <div className="teacher-info">
         {department && <span className="teacher-subject">{department}</span>}
         <h3 dir="auto">{title}</h3>
-        {rank && <span dir="auto">{rank}</span>}
+        {rank(person) && <span dir="auto">{rank(person)}</span>}
       </div>
     </Link>
   )

@@ -21,10 +21,10 @@ function Embedded({ id, title, code, poster }) {
 
 /** Plays an uploaded file, a direct link or YouTube. Own files also resume and report their position. */
 export function VideoPlayer({ lesson, src, code, poster, start = 0, onPosition = ignore, onEnded }) {
-  const { t } = useI18n()
+  const { courseLabel, t } = useI18n()
   const last = useRef(0)
   const embedded = youtubeId(lesson.url)
-  if (embedded) return <Embedded key={embedded} id={embedded} title={lesson.title} code={code} poster={poster} />
+  if (embedded) return <Embedded key={embedded} id={embedded} title={courseLabel(lesson.title)} code={code} poster={poster} />
   const source = src ?? (lesson.has_file ? `${apiBase}/lessons/${lesson.id}/file` : lesson.url)
   if (!source) return <p className="muted">{t('لم يُرفع الفيديو بعد.', 'The video has not been uploaded yet.')}</p>
   const save = (element) => {
@@ -33,7 +33,7 @@ export function VideoPlayer({ lesson, src, code, poster, start = 0, onPosition =
   }
   return (
     <video
-      className="video" controls playsInline preload="metadata" src={source} aria-label={lesson.title}
+      className="video" controls playsInline preload="metadata" src={source} aria-label={courseLabel(lesson.title)}
       onLoadedMetadata={(e) => { if (start > 0 && start < e.currentTarget.duration - 5) e.currentTarget.currentTime = start }}
       onTimeUpdate={(e) => Math.abs(e.currentTarget.currentTime - last.current) >= 15 && save(e.currentTarget)}
       onPause={(e) => save(e.currentTarget)} onEnded={onEnded}

@@ -13,7 +13,7 @@ import { useCheckout } from '../../features/student/hooks/useCheckout.js'
 import { useTitle } from '../../hooks/useTitle.js'
 
 function SectionOption({ section, term, passed, fee, onEnroll, onPay, busy }) {
-  const { t, name, num, money, weekday, time } = useI18n()
+  const { courseLabel, t, name, num, money, weekday, time } = useI18n()
   const role = useSelector((state) => state.auth.user?.role)
   const full = section.enrolled_count >= section.capacity
   const closed = section.status !== 'open' || !term.enrollment_open
@@ -21,7 +21,7 @@ function SectionOption({ section, term, passed, fee, onEnroll, onPay, busy }) {
     <div className="section-option">
       <div className="row between"><strong>{t('شعبة', 'Section')} {num(section.number)}</strong><span className="muted small num">{t(`${num(section.enrolled_count)} من ${num(section.capacity)} مقعداً`, `${section.enrolled_count} of ${section.capacity} seats`)}</span></div>
       <Link to={`/instructors/${section.instructor.id}`}>{name(section.instructor)}</Link>
-      {section.meetings.map((m) => <span key={m.starts_at} className="muted small">{weekday(m.starts_at)}{t('، ', ', ')}{time(m.starts_at)}{m.room && ` · ${m.room}`}</span>)}
+      {section.meetings.map((m) => <span key={m.starts_at} className="muted small">{weekday(m.starts_at)}{t('، ', ', ')}{time(m.starts_at)}{m.room && ` · ${courseLabel(m.room)}`}</span>)}
       {section.my_status === 'enrolled' ? <Button to={`/app/sections/${section.id}`}>{t('ادخل إلى المساق', 'Open course')}</Button>
         : passed ? <Status value={[t('اجتزت هذا المساق', 'You passed this course'), 'ok']} />
           : closed ? <Status value={[t('التسجيل مغلق', 'Enrolment closed'), 'idle']} />
@@ -35,7 +35,7 @@ function SectionOption({ section, term, passed, fee, onEnroll, onPay, busy }) {
 
 export function CoursePage() {
   const { id } = useParams()
-  const { t, name, num, money, lang } = useI18n()
+  const { courseLabel, t, name, num, money, lang } = useI18n()
   const navigate = useNavigate()
   const query = useQuery(catalogApi, 'course', id)
   const [enroll, busy] = useAction(coursesApi, 'enroll')
@@ -70,7 +70,7 @@ export function CoursePage() {
                 <section key={video.id}>
                   <h2 style={{ marginBottom: 16 }}>{t('شاهد من المحاضرات', 'Watch a lecture')}</h2>
                   <VideoPlayer lesson={video} code={course.code} poster="lecture-hall" src={video.has_file ? `${apiBase}/previews/${video.id}/file` : undefined} />
-                  <p className="muted" style={{ marginTop: 12 }}>{video.title}</p>
+                  <p className="muted" style={{ marginTop: 12 }}>{courseLabel(video.title)}</p>
                 </section>
               ))}
             </div>}
@@ -79,7 +79,7 @@ export function CoursePage() {
             </Panel>
             <section className="course-outline">
               <h2 style={{ marginBottom: 14 }}>{t('محتوى المساق', 'Course content')}</h2>
-              {outline.length ? <ol className="outline">{outline.map((m) => <li key={m.title}><h3>{m.title}</h3><ul>{m.lessons.map((l) => <li key={l.title}><span>{l.title}</span><span className="num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>)}</ul></li>)}</ol> : <Note>{t('ينشر المدرّس المحتوى بعد فتح شعبة في الفصل الحالي.', 'Content appears once a section opens this term.')}</Note>}
+              {outline.length ? <ol className="outline">{outline.map((m) => <li key={m.title}><h3>{courseLabel(m.title)}</h3><ul>{m.lessons.map((l) => <li key={l.title}><span>{courseLabel(l.title)}</span><span className="num">{types[l.type]} · {t(`${num(l.duration_minutes)} د`, `${l.duration_minutes} min`)}</span></li>)}</ul></li>)}</ol> : <Note>{t('ينشر المدرّس المحتوى بعد فتح شعبة في الفصل الحالي.', 'Content appears once a section opens this term.')}</Note>}
             </section>
           </div>
         </>

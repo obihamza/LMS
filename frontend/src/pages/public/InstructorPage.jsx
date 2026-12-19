@@ -9,7 +9,7 @@ import { useTitle } from '../../hooks/useTitle.js'
 
 export function InstructorPage() {
   const { id } = useParams()
-  const { t, name } = useI18n()
+  const { t, name, rank } = useI18n()
   const query = useQuery(catalogApi, 'instructor', id)
   useTitle(name(query.data?.instructor))
   return (
@@ -19,9 +19,9 @@ export function InstructorPage() {
           <div className="course-head">
             <div className="container">
               <div>
-              {instructor.photo && <Avatar name={instructor.name} photo={instructor.photo} large />}
+              {instructor.photo && <Avatar name={name(instructor)} photo={instructor.photo} large />}
               <h1>{name(instructor)}</h1>
-              <p className="muted">{instructor.rank}{t('، ', ', ')}{name(instructor.department)}</p>
+              <p className="muted">{rank(instructor)}{t('، ', ', ')}{name(instructor.department)}</p>
               {instructor.bio && <p style={{ marginTop: 12 }}>{instructor.bio}</p>}
               <dl className="facts">
                 <div><dt>{t('البريد', 'Email')}</dt><dd><a href={`mailto:${instructor.email}`}>{instructor.email}</a></dd></div>
