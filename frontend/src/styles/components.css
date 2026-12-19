@@ -439,7 +439,7 @@ textarea.input {
   text-decoration: none;
 }
 .list a.title:hover {
-  text-decoration: underline;
+  color: var(--accent-deep);
 }
 .list .meta {
   color: var(--ink-2);
